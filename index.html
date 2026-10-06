@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo詞語卡生成器</title>
+<meta name="description" content="給學生複習詞語的工具：生詞尋寶、BINGO卡，可下載 PDF。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js" defer></script>
+<style>
+  :root {
+    --bg: #fff7ec;
+    --card: #ffffff;
+    --ink: #2b2a33;
+    --muted: #6d6a75;
+    --line: #e6dccd;
+    --primary: #e8590c;
+    --primary-ink: #ffffff;
+    --primary-soft: #ffe8d6;
+    --accent: #1c7ed6;
+    --accent-soft: #e3f0fc;
+    --shadow: 0 6px 24px rgba(80, 50, 20, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  /* 整體尺寸以 iPad 螢幕的 4/5 為基準，字體放大讓教室後排也看得到 */
+  html { font-size: clamp(15px, 1.65vw, 24px); }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  body.cn { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  .app { width: 80vw; max-width: 1600px; margin: 0 auto; padding: 1.4rem 0 1rem; flex: 1; }
+  @media (max-width: 700px) { .app { width: auto; margin: 0 16px; } }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- 封面 ---------- */
+  .cover { text-align: center; padding-top: 2.5rem; }
+  .cover h1 { font-size: 3.2rem; margin: 0 0 .4rem; font-weight: 900; letter-spacing: .04em; }
+  .cover h1 .b { color: var(--primary); }
+  .cover .sub { color: var(--muted); font-size: 1.15rem; margin: 0 0 2.2rem; }
+  .script-pick { display: inline-flex; flex-direction: column; align-items: center; gap: .7rem; margin-bottom: 2.4rem; }
+  .script-pick .lbl { font-size: 1.1rem; color: var(--muted); }
+  .seg { display: inline-flex; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
+  .seg button { border: 0; background: transparent; border-radius: 999px; padding: .45em 1.3em; font-size: 1.15rem; font-weight: 700; color: var(--muted); }
+  .seg button.on { background: var(--primary); color: var(--primary-ink); }
+  .seg.small button { font-size: .9rem; padding: .3em .9em; }
+  .modules { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+  @media (max-width: 700px) { .modules { grid-template-columns: 1fr; } }
+  .module {
+    background: var(--card); border: 3px solid transparent; border-radius: 28px; box-shadow: var(--shadow);
+    padding: 2.2rem 1.5rem; text-align: center; transition: transform .15s, border-color .15s;
+  }
+  .module:hover, .module:focus-visible { transform: translateY(-4px); border-color: var(--primary); outline: none; }
+  .module .icon { font-size: 4rem; line-height: 1; }
+  .module h2 { font-size: 2.1rem; margin: .8rem 0 .4rem; }
+  .module p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+
+  /* ---------- 工具頁 ---------- */
+  .topbar { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .topbar h2 { margin: 0; font-size: 1.9rem; flex: 1; }
+  .btn {
+    border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: .5em 1em; font-weight: 700;
+  }
+  .btn:hover { border-color: var(--primary); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: transparent; }
+  .split { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); gap: 1.3rem; align-items: start; }
+  @media (max-width: 700px) { .split { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.1rem 1.2rem 1.3rem; }
+  .panel h3 { margin: 1rem 0 .45rem; font-size: 1.05rem; }
+  .panel h3:first-child { margin-top: 0; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #f6efe4; padding: 5px; border-radius: 14px; }
+  .tabs button { border: 0; background: transparent; padding: .45em 0; border-radius: 10px; font-weight: 700; color: var(--muted); }
+  .tabs button.on { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  textarea {
+    width: 100%; min-height: 9.5em; resize: vertical; border: 2px solid var(--line); border-radius: 12px;
+    padding: .6em .7em; font-size: 1.1rem; line-height: 1.5; background: #fffdf9;
+  }
+  textarea:focus, select:focus, input:focus { outline: none; border-color: var(--accent); }
+  .hint { color: var(--muted); font-size: .85rem; margin: .35rem 0 0; }
+  .count { color: var(--accent); font-weight: 700; }
+  .upload {
+    display: flex; align-items: center; justify-content: center; gap: .5rem; border: 2px dashed var(--line); border-radius: 12px;
+    padding: 1.1rem; color: var(--muted); font-weight: 700; cursor: pointer; text-align: center; background: #fffdf9;
+  }
+  .upload:hover { border-color: var(--accent); color: var(--accent); }
+  .upload input { display: none; }
+  .thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: 8px; margin-top: .7rem; }
+  .thumb { position: relative; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .thumb button {
+    position: absolute; top: 2px; right: 2px; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 0;
+    background: rgba(0,0,0,.6); color: #fff; font-size: .8rem; line-height: 1; padding: 0;
+  }
+  .row { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; }
+  .field { display: flex; flex-direction: column; gap: .25rem; flex: 1; min-width: 5.5rem; }
+  .field span { font-size: .85rem; color: var(--muted); font-weight: 700; }
+  select, input[type=number], input[type=text] {
+    border: 2px solid var(--line); border-radius: 10px; padding: .35em .5em; background: #fff; width: 100%;
+  }
+  .check { display: flex; align-items: center; gap: .5rem; margin-top: .6rem; font-size: .95rem; cursor: pointer; }
+  .check input { width: 1.2em; height: 1.2em; accent-color: var(--primary); }
+  .actions { display: flex; gap: .7rem; margin-top: 1.2rem; flex-wrap: wrap; }
+  .actions .btn { flex: 1; padding: .7em 1em; font-size: 1.05rem; }
+  .warn { background: #fff4d6; color: #8a5a00; border-radius: 10px; padding: .5em .7em; font-size: .9rem; margin-top: .8rem; }
+  .preview { background: #ece4d8; border-radius: var(--radius); padding: 1rem; min-height: 60vh; position: relative; }
+  .preview .empty { color: var(--muted); text-align: center; padding-top: 25vh; font-size: 1.2rem; }
+  .sheet { width: 100%; height: auto; display: block; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.15); border-radius: 4px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .cards figure { margin: 0; }
+  .cards figcaption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+  .busy { position: absolute; top: .8rem; right: 1rem; color: var(--muted); font-size: .85rem; }
+
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1.2rem 16px 1.4rem; }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <!-- 封面 -->
+  <section id="cover" class="cover">
+    <h1><span class="b">Bingo</span><span data-i18n="appTitleRest">詞語卡生成器</span></h1>
+    <p class="sub" data-i18n="appSub">輸入生詞，馬上做出尋寶單和 BINGO 卡</p>
+    <div class="script-pick">
+      <div class="lbl" data-i18n="chooseScript">請先選擇簡體或繁體</div>
+      <div class="seg" data-script-seg>
+        <button type="button" data-script="tw">繁體</button>
+        <button type="button" data-script="cn">简体</button>
+      </div>
+    </div>
+    <div class="modules">
+      <button type="button" class="module" data-go="hunt">
+        <div class="icon">🔍</div>
+        <h2 data-i18n="huntTitle">生詞尋寶</h2>
+        <p data-i18n="huntDesc">把生詞藏進格子裡，讓學生圈出來</p>
+      </button>
+      <button type="button" class="module" data-go="bingo">
+        <div class="icon">🎯</div>
+        <h2 data-i18n="bingoTitle">BINGO卡</h2>
+        <p data-i18n="bingoDesc">一次產生多張排列不同的賓果卡</p>
+      </button>
+    </div>
+  </section>
+
+  <!-- 生詞尋寶 -->
+  <section id="hunt" class="tool hidden" data-mod="hunt">
+    <div class="topbar">
+      <button type="button" class="btn ghost" data-back data-i18n="back">← 返回</button>
+      <h2 data-i18n="huntTitle">生詞尋寶</h2>
+      <div class="seg small" data-script-seg>
+        <button type="button" data-script="tw">繁體</button>
+        <button type="button" data-script="cn">简体</button>
+      </div>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3 data-i18n="inputType">輸入方式</h3>
+        <div class="tabs" data-tabs>
+          <button type="button" data-mode="word" class="on" data-i18n="modeWord">詞語</button>
+          <button type="button" data-mode="pinyin" data-i18n="modePinyin">拼音</button>
+          <button type="button" data-mode="image" data-i18n="modeImage">圖片</button>
+        </div>
+        <div data-pane="word">
+          <h3><span data-i18n="wordsLabel">輸入生詞</span> <span class="count" data-count></span></h3>
+          <textarea data-input="word" data-i18n-ph="phWord"></textarea>
+          <p class="hint" data-i18n="wordHint">用空格、逗號或換行分隔都可以</p>
+          <label class="check"><input type="checkbox" data-convert checked><span data-i18n="convert">自動轉成繁體</span></label>
+        </div>
+        <div data-pane="pinyin" class="hidden">
+          <h3><span data-i18n="pinyinLabel">輸入拼音</span> <span class="count" data-count></span></h3>
+          <textarea data-input="pinyin" data-i18n-ph="phPinyin"></textarea>
+          <p class="hint" data-i18n="pinyinHint">詞與詞用逗號或換行分隔；一格放一個音節</p>
+        </div>
+        <div data-pane="image" class="hidden">
+          <h3><span data-i18n="imageLabel">上傳圖片</span> <span class="count" data-count></span></h3>
+          <label class="upload"><input type="file" accept="image/*" multiple data-upload>📷 <span data-i18n="upload">點這裡上傳圖片（可多選）</span></label>
+          <div class="thumbs" data-thumbs></div>
+          <button type="button" class="btn ghost hidden" style="margin-top:.6rem" data-clear-imgs data-i18n="clearImgs">清除全部圖片</button>
+        </div>
+
+        <h3 data-i18n="settings">設定</h3>
+        <div class="row">
+          <label class="field"><span data-i18n="title">標題</span><input type="text" data-title></label>
+        </div>
+        <div class="row" style="margin-top:.6rem">
+          <label class="field"><span data-i18n="rows">行數</span><select data-rows></select></label>
+          <label class="field"><span data-i18n="cols">列數</span><select data-cols></select></label>
+          <label class="field"><span data-i18n="font">字型</span>
+            <select data-font><option value="kai" data-i18n="fontKai">楷體</option><option value="sans" data-i18n="fontSans">黑體</option></select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" data-show-answer><span data-i18n="showAnswer">預覽時顯示答案</span></label>
+        <label class="check"><input type="checkbox" data-answer-page checked><span data-i18n="answerPage">PDF 附上答案頁</span></label>
+        <div class="warn hidden" data-warn></div>
+        <div class="actions">
+          <button type="button" class="btn" data-shuffle data-i18n="reshuffle">🔀 重新打亂</button>
+          <button type="button" class="btn primary" data-download data-i18n="download">⬇ 下載 PDF</button>
+        </div>
+      </div>
+      <div class="preview" data-preview></div>
+    </div>
+  </section>
+
+  <!-- BINGO卡 -->
+  <section id="bingo" class="tool hidden" data-mod="bingo">
+    <div class="topbar">
+      <button type="button" class="btn ghost" data-back data-i18n="back">← 返回</button>
+      <h2 data-i18n="bingoTitle">BINGO卡</h2>
+      <div class="seg small" data-script-seg>
+        <button type="button" data-script="tw">繁體</button>
+        <button type="button" data-script="cn">简体</button>
+      </div>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3 data-i18n="inputType">輸入方式</h3>
+        <div class="tabs" data-tabs>
+          <button type="button" data-mode="word" class="on" data-i18n="modeWord">詞語</button>
+          <button type="button" data-mode="pinyin" data-i18n="modePinyin">拼音</button>
+          <button type="button" data-mode="image" data-i18n="modeImage">圖片</button>
+        </div>
+        <div data-pane="word">
+          <h3><span data-i18n="wordsLabel">輸入生詞</span> <span class="count" data-count></span></h3>
+          <textarea data-input="word" data-i18n-ph="phWord"></textarea>
+          <p class="hint" data-i18n="wordHint">用空格、逗號或換行分隔都可以</p>
+          <label class="check"><input type="checkbox" data-convert checked><span data-i18n="convert">自動轉成繁體</span></label>
+        </div>
+        <div data-pane="pinyin" class="hidden">
+          <h3><span data-i18n="pinyinLabel">輸入拼音</span> <span class="count" data-count></span></h3>
+          <textarea data-input="pinyin" data-i18n-ph="phPinyin"></textarea>
+          <p class="hint" data-i18n="pinyinHintBingo">詞與詞用逗號或換行分隔</p>
+        </div>
+        <div data-pane="image" class="hidden">
+          <h3><span data-i18n="imageLabel">上傳圖片</span> <span class="count" data-count></span></h3>
+          <label class="upload"><input type="file" accept="image/*" multiple data-upload>📷 <span data-i18n="upload">點這裡上傳圖片（可多選）</span></label>
+          <div class="thumbs" data-thumbs></div>
+          <button type="button" class="btn ghost hidden" style="margin-top:.6rem" data-clear-imgs data-i18n="clearImgs">清除全部圖片</button>
+        </div>
+
+        <h3 data-i18n="settings">設定</h3>
+        <div class="row">
+          <label class="field"><span data-i18n="title">標題</span><input type="text" data-title></label>
+        </div>
+        <div class="row" style="margin-top:.6rem">
+          <label class="field"><span data-i18n="rows">行數</span><select data-rows></select></label>
+          <label class="field"><span data-i18n="cols">列數</span><select data-cols></select></label>
+          <label class="field"><span data-i18n="count">張數</span><input type="number" min="1" max="100" value="4" data-count-input></label>
+        </div>
+        <div class="row" style="margin-top:.6rem">
+          <label class="field"><span data-i18n="perPage">每頁張數</span>
+            <select data-per-page><option value="1">1</option><option value="2">2</option></select>
+          </label>
+          <label class="field"><span data-i18n="font">字型</span>
+            <select data-font><option value="kai" data-i18n="fontKai">楷體</option><option value="sans" data-i18n="fontSans">黑體</option></select>
+          </label>
+        </div>
+        <label class="check"><input type="checkbox" data-free><span data-i18n="free">中間格設為 FREE（行列皆為單數時）</span></label>
+        <div class="warn hidden" data-warn></div>
+        <div class="actions">
+          <button type="button" class="btn" data-shuffle data-i18n="regen">🔀 重新產生</button>
+          <button type="button" class="btn primary" data-download data-i18n="download">⬇ 下載 PDF</button>
+        </div>
+      </div>
+      <div class="preview" data-preview></div>
+    </div>
+  </section>
+
+</main>
+<footer>Shelleytaiwan製作 2026請勿商用</footer>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= 文字（繁／简） ================= */
+const I18N = {
+  tw: {
+    appTitleRest: '詞語卡生成器', appSub: '輸入生詞，馬上做出尋寶單和 BINGO 卡', chooseScript: '請先選擇簡體或繁體',
+    huntTitle: '生詞尋寶', huntDesc: '把生詞藏進格子裡，讓學生圈出來',
+    bingoTitle: 'BINGO卡', bingoDesc: '一次產生多張排列不同的賓果卡',
+    back: '← 返回', inputType: '輸入方式', modeWord: '詞語', modePinyin: '拼音', modeImage: '圖片',
+    wordsLabel: '輸入生詞', pinyinLabel: '輸入拼音', imageLabel: '上傳圖片',
+    wordHint: '用空格、逗號或換行分隔都可以',
+    pinyinHint: '詞與詞用逗號或換行分隔；一格放一個音節',
+    pinyinHintBingo: '詞與詞用逗號或換行分隔',
+    phWord: '月餅 燈籠 后羿\n玉兔，中秋節\n嫦娥', phPinyin: 'yuè bǐng\ndēng lóng\nhòu yì\nyù tù',
+    convert: '自動轉成繁體', upload: '點這裡上傳圖片（可多選）', clearImgs: '清除全部圖片',
+    settings: '設定', title: '標題', rows: '行數', cols: '列數', auto: '自動', font: '字型', fontKai: '楷體', fontSans: '黑體',
+    showAnswer: '預覽時顯示答案', answerPage: 'PDF 附上答案頁',
+    reshuffle: '🔀 重新打亂', regen: '🔀 重新產生', download: '⬇ 下載 PDF', downloading: '製作 PDF 中…',
+    count: '張數', perPage: '每頁張數', free: '中間格設為 FREE（行列皆為單數時）',
+    name: '姓名：', date: '日期：', huntInstr: '請圈出橫向或直向的生詞。', huntInstrImg: '請找出並圈出圖片。',
+    toFind: '要找的生詞', answerTag: '答案', cardNo: '第 {n} 張',
+    empty: '請在左側輸入生詞或上傳圖片', nItems: '（{n} 個）',
+    notEnough: '詞語只有 {n} 個，少於每張的格子數 {c} 格，不足的格子會以 ★ 補上。',
+    notUnique: '詞語太少，無法讓每一張的排列都不同（已盡量打亂）。',
+    unplaced: '格子太小，這些詞放不進去：{w}。請加大行列數或選「自動」。',
+    fewCells: '格子數少於圖片數，只會放入部分圖片。',
+    pdfFail: 'PDF 元件還沒載入，請確認網路連線後再試一次。',
+    huntFile: '生詞尋寶', bingoFile: 'BINGO卡'
+  },
+  cn: {
+    appTitleRest: '词语卡生成器', appSub: '输入生词，马上做出寻宝单和 BINGO 卡', chooseScript: '请先选择简体或繁体',
+    huntTitle: '生词寻宝', huntDesc: '把生词藏进格子里，让学生圈出来',
+    bingoTitle: 'BINGO卡', bingoDesc: '一次产生多张排列不同的宾果卡',
+    back: '← 返回', inputType: '输入方式', modeWord: '词语', modePinyin: '拼音', modeImage: '图片',
+    wordsLabel: '输入生词', pinyinLabel: '输入拼音', imageLabel: '上传图片',
+    wordHint: '用空格、逗号或换行分隔都可以',
+    pinyinHint: '词与词用逗号或换行分隔；一格放一个音节',
+    pinyinHintBingo: '词与词用逗号或换行分隔',
+    phWord: '月饼 灯笼 后羿\n玉兔，中秋节\n嫦娥', phPinyin: 'yuè bǐng\ndēng lóng\nhòu yì\nyù tù',
+    convert: '自动转成简体', upload: '点这里上传图片（可多选）', clearImgs: '清除全部图片',
+    settings: '设定', title: '标题', rows: '行数', cols: '列数', auto: '自动', font: '字体', fontKai: '楷体', fontSans: '黑体',
+    showAnswer: '预览时显示答案', answerPage: 'PDF 附上答案页',
+    reshuffle: '🔀 重新打乱', regen: '🔀 重新产生', download: '⬇ 下载 PDF', downloading: '制作 PDF 中…',
+    count: '张数', perPage: '每页张数', free: '中间格设为 FREE（行列皆为单数时）',
+    name: '姓名：', date: '日期：', huntInstr: '请圈出横向或直向的生词。', huntInstrImg: '请找出并圈出图片。',
+    toFind: '要找的生词', answerTag: '答案', cardNo: '第 {n} 张',
+    empty: '请在左侧输入生词或上传图片', nItems: '（{n} 个）',
+    notEnough: '词语只有 {n} 个，少于每张的格子数 {c} 格，不足的格子会以 ★ 补上。',
+    notUnique: '词语太少，无法让每一张的排列都不同（已尽量打乱）。',
+    unplaced: '格子太小，这些词放不进去：{w}。请加大行列数或选“自动”。',
+    fewCells: '格子数少于图片数，只会放入部分图片。',
+    pdfFail: 'PDF 组件还没载入，请确认网络连接后再试一次。',
+    huntFile: '生词寻宝', bingoFile: 'BINGO卡'
+  }
+};
+
+const state = {
+  script: 'tw',
+  view: 'cover',
+  hunt: { mode: 'word', images: [], puzzle: null, sig: '' },
+  bingo: { mode: 'word', images: [], cards: null, sig: '' }
+};
+try { const s = localStorage.getItem('bwcg-script'); if (s === 'cn' || s === 'tw') state.script = s; } catch (e) {}
+
+const t = (k, vars) => {
+  let s = (I18N[state.script][k] ?? I18N.tw[k] ?? k);
+  if (vars) for (const v in vars) s = s.replace('{' + v + '}', vars[v]);
+  return s;
+};
+
+/* ================= 繁簡轉換（OpenCC） ================= */
+let toTW = null, toCN = null;
+function convertText(s) {
+  try {
+    if (!window.OpenCC) return s;
+    if (state.script === 'tw') { toTW = toTW || OpenCC.Converter({ from: 'cn', to: 'tw' }); return toTW(s); }
+    toCN = toCN || OpenCC.Converter({ from: 'tw', to: 'cn' }); return toCN(s);
+  } catch (e) { return s; }
+}
+
+/* ================= 輸入解析 ================= */
+function uniq(arr) { const seen = new Set(); return arr.filter(x => !seen.has(x) && seen.add(x)); }
+
+function splitWords(text) {
+  return uniq(text.split(/[\s,，、;；。.．\/|｜]+/u).map(s => s.trim()).filter(Boolean));
+}
+
+// 拼音音節切分（支援 yuèbǐng、yue4bing3、yuè bǐng 等寫法）
+const PY_SYL = (() => {
+  const set = new Set();
+  const finals = ['a','o','e','i','u','v','ai','ei','ao','ou','an','en','ang','eng','ong','ia','ie','iao','iu','ian','in','iang','ing','iong','ua','uo','uai','ui','uan','un','uang','ue','ve','van','vn'];
+  const initials = ['b','p','m','f','d','t','n','l','g','k','h','j','q','x','zh','ch','sh','r','z','c','s'];
+  for (const i of initials) for (const f of finals) set.add(i + f);
+  ['a','o','e','ai','ei','ao','ou','an','en','ang','eng','er','ng','m','n'].forEach(f => set.add(f));
+  ['a','o','e','ai','ao','ou','an','ang','i','in','ing','ong','u','un','ue','uan','v','vn','van','ve'].forEach(f => set.add('y' + f));
+  ['a','o','ai','ei','an','en','ang','eng','u'].forEach(f => set.add('w' + f));
+  return set;
+})();
+function pyBase(ch) {
+  const lower = ch.toLowerCase();
+  if (lower === 'ü' || lower === 'ǖ' || lower === 'ǘ' || lower === 'ǚ' || lower === 'ǜ') return 'v';
+  return lower.normalize('NFD')[0];
+}
+function splitSyllables(token) {
+  const chars = Array.from(token);
+  const base = chars.map(pyBase).join('');
+  if (!/^[a-z]+$/.test(base)) return null;
+  const memo = new Map();
+  const solve = (i) => {
+    if (i === base.length) return [];
+    if (memo.has(i)) return memo.get(i);
+    let res = null;
+    for (let len = Math.min(6, base.length - i); len >= 1 && !res; len--) {
+      if (PY_SYL.has(base.slice(i, i + len))) {
+        const rest = solve(i + len);
+        if (rest) res = [[i, i + len], ...rest];
+      }
+    }
+    memo.set(i, res);
+    return res;
+  };
+  const parts = solve(0);
+  return parts ? parts.map(([a, b]) => chars.slice(a, b).join('')) : null;
+}
+function pinyinCells(word) {
+  const out = [];
+  for (const clean of word.replace(/[1-5]/g, ' ').split(/[\s'’\-]+/).filter(Boolean)) {
+    const syl = splitSyllables(clean);
+    out.push(...(syl || [clean]));
+  }
+  return out;
+}
+function parsePinyin(text) {
+  const hasSep = /[,，、;；\n]/.test(text.trim());
+  const words = hasSep ? text.split(/[,，、;；\n]+/) : text.split(/\s+/);
+  return uniq(words.map(w => w.trim().replace(/\s+/g, ' ')).filter(Boolean))
+    .map(w => ({ label: w, cells: pinyinCells(w) }))
+    .filter(w => w.cells.length);
+}
+
+function getItems(modName) {
+  const root = mods[modName].root, m = state[modName];
+  if (m.mode === 'image') return m.images.map((im, i) => ({ id: 'img' + i, label: '', cells: [{ img: im }], img: im }));
+  if (m.mode === 'pinyin') {
+    return parsePinyin(root.querySelector('[data-input=pinyin]').value)
+      .map(w => ({ id: w.label, label: w.label, cells: w.cells.map(c => ({ t: c })), pinyin: true }));
+  }
+  const conv = root.querySelector('[data-convert]').checked;
+  let words = splitWords(root.querySelector('[data-input=word]').value);
+  if (conv) words = uniq(words.map(convertText));
+  return words.map(w => ({ id: w, label: w, cells: Array.from(w).map(c => ({ t: c })) }));
+}
+
+/* ================= 隨機工具 ================= */
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ================= 生詞尋寶：產生謎題 ================= */
+const cellKey = c => c.t !== undefined ? 't:' + c.t : 'i:' + c.img.id;
+
+function tryPlace(words, R, C, bestEffort) {
+  const grid = new Array(R * C).fill(null);
+  const placements = [], unplaced = [];
+  const order = shuffle(words).sort((a, b) => b.cells.length - a.cells.length);
+  for (const w of order) {
+    const L = w.cells.length, cand = [];
+    for (const dir of ['h', 'v']) {
+      const maxR = dir === 'v' ? R - L : R - 1, maxC = dir === 'h' ? C - L : C - 1;
+      for (let r = 0; r <= maxR; r++) for (let c = 0; c <= maxC; c++) {
+        let ok = true, overlap = 0;
+        for (let k = 0; k < L && ok; k++) {
+          const idx = (r + (dir === 'v' ? k : 0)) * C + c + (dir === 'h' ? k : 0);
+          const g = grid[idx];
+          if (g) { if (cellKey(g) === cellKey(w.cells[k])) overlap++; else ok = false; }
+        }
+        if (ok && overlap < L) cand.push({ r, c, dir });
+      }
+    }
+    if (!cand.length) { if (bestEffort) { unplaced.push(w); continue; } return null; }
+    const p = cand[rnd(cand.length)];
+    const cells = [];
+    for (let k = 0; k < L; k++) {
+      const idx = (p.r + (p.dir === 'v' ? k : 0)) * C + p.c + (p.dir === 'h' ? k : 0);
+      grid[idx] = w.cells[k]; cells.push(idx);
+    }
+    placements.push({ word: w, cells });
+  }
+  return { grid, placements, unplaced };
+}
+
+function makePuzzle(items, rowsSel, colsSel, isImage) {
+  if (!items.length) return null;
+  if (isImage) {
+    const n = items.length;
+    const side = Math.max(3, Math.ceil(Math.sqrt(n)));
+    const R = rowsSel || (colsSel ? Math.max(1, Math.ceil(n / colsSel)) : side);
+    const C = colsSel || Math.max(1, Math.ceil(n / R));
+    const total = R * C;
+    let list = shuffle(items).slice(0, total);
+    while (list.length < total) list.push(items[rnd(items.length)]);
+    list = shuffle(list);
+    return { R, C, grid: list.map(it => it.cells[0]), placements: [], unplaced: [], words: [], image: true, fewCells: total < n };
+  }
+  const maxLen = Math.max(...items.map(w => w.cells.length));
+  const total = items.reduce((s, w) => s + w.cells.length, 0);
+  let N = Math.min(14, Math.max(5, maxLen, Math.ceil(Math.sqrt(total * 1.7))));
+  let R = rowsSel || N, C = colsSel || N;
+  let result = null;
+  for (let grow = 0; grow < 8 && !result; grow++) {
+    for (let i = 0; i < 60 && !result; i++) result = tryPlace(items, R, C, false);
+    if (!result) {
+      if (rowsSel && colsSel) break;
+      if (!rowsSel) R++;
+      if (!colsSel) C++;
+    }
+  }
+  if (!result) {
+    let best = null;
+    for (let i = 0; i < 40; i++) {
+      const r = tryPlace(items, R, C, true);
+      if (!best || r.unplaced.length < best.unplaced.length) best = r;
+    }
+    result = best;
+  }
+  const pool = items.flatMap(w => w.cells);
+  const grid = result.grid.map(g => g || pool[rnd(pool.length)]);
+  return { R, C, grid, placements: result.placements, unplaced: result.unplaced, words: items, image: false };
+}
+
+/* ================= BINGO：產生卡片 ================= */
+const STAR = { star: true };
+function makeCards(items, R, C, count, freeCenter) {
+  if (!items.length) return null;
+  const hasFree = freeCenter && R % 2 === 1 && C % 2 === 1;
+  const need = R * C - (hasFree ? 1 : 0);
+  const cards = [], seen = new Set();
+  let dup = false;
+  for (let k = 0; k < count; k++) {
+    let card, sig;
+    for (let tries = 0; tries < 300; tries++) {
+      let pick = shuffle(items).slice(0, need);
+      while (pick.length < need) pick.push(STAR);
+      pick = shuffle(pick);
+      sig = pick.map(p => p === STAR ? '★' : p.id).join('\u0001');
+      card = pick;
+      if (!seen.has(sig)) break;
+    }
+    if (seen.has(sig)) dup = true;
+    seen.add(sig);
+    if (hasFree) card.splice(Math.floor(R / 2) * C + Math.floor(C / 2), 0, { free: true });
+    cards.push(card);
+  }
+  return { R, C, cards, dup, short: items.length < need, need, n: items.length };
+}
+
+/* ================= 繪圖（A4，200dpi） ================= */
+const PW = 1654, PH = 2339, M = 120;
+function fam(kind) {
+  const cn = state.script === 'cn';
+  if (kind === 'kai') return cn
+    ? '"LXGW WenKai TC","STKaiti","KaiTi","Kaiti SC",serif'
+    : '"LXGW WenKai TC","BiauKai","Kaiti TC","DFKai-SB","STKaiti","KaiTi",serif';
+  if (kind === 'py') return '"Noto Sans TC","Noto Sans SC","Helvetica Neue",Arial,sans-serif';
+  return cn ? '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif'
+            : '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+}
+const F = (size, kind = 'sans', weight = 400) => `${weight} ${Math.max(1, Math.round(size))}px ${fam(kind)}`;
+
+function fitText(ctx, text, cx, cy, maxW, maxH, kind, weight = 400, startSize) {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const fits = (s, str) => { ctx.font = F(s, kind, weight); return ctx.measureText(str).width <= maxW; };
+  let s = Math.min(startSize || maxH * 0.6, maxH * 0.9);
+  const min1 = maxH * 0.3;
+  while (s > min1 && !fits(s, text)) s *= 0.95;
+  if (fits(s, text)) { ctx.font = F(s, kind, weight); ctx.fillText(text, cx, cy + s * 0.04); return; }
+  // 兩行
+  let a, b;
+  if (/\s/.test(text)) {
+    const parts = text.split(/\s+/), half = Math.ceil(parts.length / 2);
+    a = parts.slice(0, half).join(' '); b = parts.slice(half).join(' ');
+  } else {
+    const ch = Array.from(text), half = Math.ceil(ch.length / 2);
+    a = ch.slice(0, half).join(''); b = ch.slice(half).join('');
+  }
+  let s2 = Math.min(s, maxH * 0.4);
+  while (s2 > 8 && !(fits(s2, a) && fits(s2, b))) s2 *= 0.95;
+  ctx.font = F(s2, kind, weight);
+  ctx.fillText(a, cx, cy - s2 * 0.58);
+  ctx.fillText(b, cx, cy + s2 * 0.62);
+}
+
+function drawImageContain(ctx, img, x, y, w, h) {
+  if (!img.complete || !img.naturalWidth) return;
+  const r = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * r, dh = img.naturalHeight * r;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+function drawHeader(ctx, x, y, w, title, scale = 1) {
+  ctx.fillStyle = '#111'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.font = F(72 * scale, 'sans', 700);
+  ctx.fillText(title, x, y);
+  y += 108 * scale;
+  ctx.font = F(36 * scale);
+  ctx.fillStyle = '#222';
+  let cx = x;
+  for (const lbl of [t('name'), t('date')]) {
+    ctx.fillText(lbl, cx, y);
+    cx += ctx.measureText(lbl).width + 6 * scale;
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 2 * scale;
+    ctx.beginPath(); ctx.moveTo(cx, y + 42 * scale); ctx.lineTo(cx + 330 * scale, y + 42 * scale); ctx.stroke();
+    cx += 330 * scale + 60 * scale;
+  }
+  return y + 64 * scale;
+}
+
+const ANSWER_COLORS = ['#ffe066', '#a5d8ff', '#b2f2bb', '#ffc9c9', '#d0bfff', '#ffd8a8', '#99e9f2', '#fcc2d7', '#c0eb75', '#eebefa'];
+
+function drawHunt(ctx, pz, opts) {
+  const { title, font, answer } = opts;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH);
+  let y = drawHeader(ctx, M, M, PW - 2 * M, title + (answer ? `（${t('answerTag')}）` : ''));
+  ctx.font = F(34); ctx.fillStyle = '#333'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(pz.image ? t('huntInstrImg') : t('huntInstr'), M, y);
+  y += 72;
+
+  // 底部「要找的生詞」
+  const chips = [];
+  let bottomH = 0;
+  if (!pz.image && pz.words.length) {
+    const chipFont = pz.words[0].pinyin ? 'py' : font;
+    const fs = 34, padX = 18, chipH = 62, gap = 16, maxW = PW - 2 * M;
+    ctx.font = F(fs, chipFont);
+    let cx = 0, rows = 1;
+    for (const w of pz.words) {
+      const cw = Math.min(maxW, ctx.measureText(w.label).width + padX * 2);
+      if (cx + cw > maxW && cx > 0) { rows++; cx = 0; }
+      chips.push({ w, x: cx, row: rows - 1, cw });
+      cx += cw + gap;
+    }
+    bottomH = 40 + 60 + rows * (chipH + gap);
+    chips.chipH = chipH; chips.gap = gap; chips.fs = fs; chips.font = chipFont;
+  }
+
+  const availW = PW - 2 * M, availH = PH - M - bottomH - y;
+  const cell = Math.min(availW / pz.C, availH / pz.R);
+  const gw = cell * pz.C, gh = cell * pz.R;
+  const gx = (PW - gw) / 2, gy = y;
+
+  if (answer) {
+    pz.placements.forEach((p, i) => {
+      ctx.fillStyle = ANSWER_COLORS[i % ANSWER_COLORS.length];
+      for (const idx of p.cells) ctx.fillRect(gx + (idx % pz.C) * cell, gy + Math.floor(idx / pz.C) * cell, cell, cell);
+    });
+  }
+  const isPy = pz.words[0] && pz.words[0].pinyin;
+  for (let i = 0; i < pz.R * pz.C; i++) {
+    const r = Math.floor(i / pz.C), c = i % pz.C, x = gx + c * cell, yy = gy + r * cell;
+    const g = pz.grid[i];
+    ctx.fillStyle = '#888'; ctx.font = F(Math.max(14, cell * 0.13)); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(String(i + 1), x + cell * 0.06, yy + cell * 0.05);
+    if (g.img) drawImageContain(ctx, g.img, x + cell * 0.14, yy + cell * 0.16, cell * 0.72, cell * 0.72);
+    else {
+      ctx.fillStyle = '#111';
+      fitText(ctx, g.t, x + cell / 2, yy + cell * 0.55, cell * 0.84, cell * 0.8, isPy ? 'py' : font, 400, isPy ? cell * 0.3 : cell * 0.56);
+    }
+  }
+  ctx.strokeStyle = '#444'; ctx.lineWidth = 2;
+  for (let r = 0; r <= pz.R; r++) { ctx.beginPath(); ctx.moveTo(gx, gy + r * cell); ctx.lineTo(gx + gw, gy + r * cell); ctx.stroke(); }
+  for (let c = 0; c <= pz.C; c++) { ctx.beginPath(); ctx.moveTo(gx + c * cell, gy); ctx.lineTo(gx + c * cell, gy + gh); ctx.stroke(); }
+
+  if (chips.length) {
+    let by = gy + gh + 40;
+    ctx.fillStyle = '#111'; ctx.font = F(38, 'sans', 700); ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(t('toFind'), M, by);
+    by += 60;
+    for (const ch of chips) {
+      const x = M + ch.x, yy = by + ch.row * (chips.chipH + chips.gap);
+      ctx.strokeStyle = '#666'; ctx.lineWidth = 2;
+      ctx.strokeRect(x, yy, ch.cw, chips.chipH);
+      ctx.fillStyle = '#111';
+      fitText(ctx, ch.w.label, x + ch.cw / 2, yy + chips.chipH / 2, ch.cw - 12, chips.chipH, chips.font, 400, chips.fs);
+    }
+  }
+}
+
+function drawBingo(ctx, set, card, no, x0, y0, w, h, opts) {
+  const { title, font } = opts;
+  const s = Math.min(1, Math.max(0.8, h / (PH - 2 * M) * 1.25));
+  ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = F(84 * s, 'sans', 900);
+  ctx.fillText(title, x0 + w / 2, y0);
+  let y = y0 + 112 * s;
+  // 姓名、日期、張數
+  ctx.font = F(32 * s); ctx.textAlign = 'left'; ctx.fillStyle = '#222';
+  let cx = x0;
+  for (const lbl of [t('name'), t('date')]) {
+    ctx.fillText(lbl, cx, y);
+    cx += ctx.measureText(lbl).width + 4 * s;
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, y + 38 * s); ctx.lineTo(cx + 300 * s, y + 38 * s); ctx.stroke();
+    cx += 300 * s + 50 * s;
+  }
+  ctx.textAlign = 'right'; ctx.fillStyle = '#888';
+  ctx.fillText(t('cardNo', { n: no }), x0 + w, y);
+  y += 72 * s;
+
+  const availH = y0 + h - y, cell = Math.min(w / set.C, availH / set.R);
+  const gw = cell * set.C, gh = cell * set.R, gx = x0 + (w - gw) / 2, gy = y + Math.max(0, (availH - gh) / 2) * 0.5;
+  const isPy = card.some(it => it.pinyin);
+  card.forEach((it, i) => {
+    const x = gx + (i % set.C) * cell, yy = gy + Math.floor(i / set.C) * cell;
+    if (it.free) {
+      ctx.fillStyle = '#fff3bf'; ctx.fillRect(x, yy, cell, cell);
+      ctx.fillStyle = '#e8590c'; fitText(ctx, '★ FREE', x + cell / 2, yy + cell / 2, cell * 0.8, cell * 0.5, 'sans', 900, cell * 0.2);
+    } else if (it === STAR) {
+      ctx.fillStyle = '#ccc'; fitText(ctx, '★', x + cell / 2, yy + cell / 2, cell * 0.6, cell * 0.6, 'sans', 400, cell * 0.4);
+    } else if (it.img) {
+      drawImageContain(ctx, it.img, x + cell * 0.1, yy + cell * 0.1, cell * 0.8, cell * 0.8);
+    } else {
+      ctx.fillStyle = '#111';
+      fitText(ctx, it.label, x + cell / 2, yy + cell / 2, cell * 0.86, cell * 0.8, isPy ? 'py' : font, 400, cell * (isPy ? 0.24 : 0.36));
+    }
+  });
+  ctx.strokeStyle = '#222'; ctx.lineWidth = 3;
+  for (let r = 0; r <= set.R; r++) { ctx.beginPath(); ctx.moveTo(gx, gy + r * cell); ctx.lineTo(gx + gw, gy + r * cell); ctx.stroke(); }
+  for (let c = 0; c <= set.C; c++) { ctx.beginPath(); ctx.moveTo(gx + c * cell, gy); ctx.lineTo(gx + c * cell, gy + gh); ctx.stroke(); }
+  ctx.lineWidth = 6; ctx.strokeRect(gx, gy, gw, gh);
+}
+
+function drawBingoPage(ctx, set, pageIdx, perPage, opts) {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, PW, PH);
+  if (perPage === 1) {
+    drawBingo(ctx, set, set.cards[pageIdx], pageIdx + 1, M, M, PW - 2 * M, PH - 2 * M, opts);
+  } else {
+    const hh = (PH - 2 * M - 100) / 2;
+    for (let k = 0; k < 2; k++) {
+      const i = pageIdx * 2 + k;
+      if (i >= set.cards.length) break;
+      drawBingo(ctx, set, set.cards[i], i + 1, M, M + k * (hh + 100), PW - 2 * M, hh, opts);
+    }
+    ctx.setLineDash([18, 14]); ctx.strokeStyle = '#bbb'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(40, PH / 2); ctx.lineTo(PW - 40, PH / 2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+/* ================= 字型載入 ================= */
+async function ensureFonts(text) {
+  if (!document.fonts || !document.fonts.load) return;
+  const sample = (text || '') + '姓名日期請圈出橫向或直向的生詞要找答案第張FREE★0123456789';
+  const fams = ['"LXGW WenKai TC"', state.script === 'cn' ? '"Noto Sans SC"' : '"Noto Sans TC"'];
+  const loads = [];
+  for (const f of fams) for (const w of [400, 700, 900]) loads.push(document.fonts.load(`${w} 40px ${f}`, sample).catch(() => {}));
+  await Promise.race([Promise.all(loads), new Promise(r => setTimeout(r, 3000))]);
+}
+
+/* ================= 介面 ================= */
+const mods = {};
+['hunt', 'bingo'].forEach(name => { mods[name] = { root: document.querySelector(`[data-mod=${name}]`) }; });
+
+function applyI18n() {
+  document.documentElement.lang = state.script === 'cn' ? 'zh-Hans' : 'zh-Hant';
+  document.body.classList.toggle('cn', state.script === 'cn');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-script-seg] button').forEach(b => b.classList.toggle('on', b.dataset.script === state.script));
+  for (const name in mods) {
+    const ti = mods[name].root.querySelector('[data-title]');
+    if (!ti.dataset.edited) ti.value = name === 'hunt' ? t('huntTitle') : 'BINGO';
+    const sels = mods[name].root.querySelectorAll('[data-rows] option[value="0"], [data-cols] option[value="0"]');
+    sels.forEach(o => { o.textContent = t('auto'); });
+  }
+}
+
+function setScript(s) {
+  if (s === state.script) return;
+  state.script = s;
+  try { localStorage.setItem('bwcg-script', s); } catch (e) {}
+  applyI18n();
+  state.hunt.sig = state.bingo.sig = '';
+  scheduleRender('hunt'); scheduleRender('bingo');
+}
+
+function show(view) {
+  state.view = view;
+  document.getElementById('cover').classList.toggle('hidden', view !== 'cover');
+  for (const name in mods) mods[name].root.classList.toggle('hidden', view !== name);
+  window.scrollTo(0, 0);
+  if (view !== 'cover') scheduleRender(view, 0);
+}
+function route() { const h = location.hash.replace('#', ''); show(mods[h] ? h : 'cover'); }
+
+function fillSelect(sel, from, to, def, withAuto) {
+  sel.innerHTML = (withAuto ? `<option value="0">${t('auto')}</option>` : '') +
+    Array.from({ length: to - from + 1 }, (_, i) => `<option value="${from + i}">${from + i}</option>`).join('');
+  sel.value = String(def);
+}
+
+function loadImageFile(file) {
+  return new Promise(resolve => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const src = new Image();
+      src.onload = () => {
+        // 縮小大圖，PDF 才不會太大
+        const max = 700, r = Math.min(1, max / Math.max(src.naturalWidth, src.naturalHeight));
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(src.naturalWidth * r)); cv.height = Math.max(1, Math.round(src.naturalHeight * r));
+        const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+        c.drawImage(src, 0, 0, cv.width, cv.height);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = cv.toDataURL('image/jpeg', 0.9);
+        img.id = 'im' + Math.random().toString(36).slice(2);
+      };
+      src.onerror = () => resolve(null);
+      src.src = fr.result;
+    };
+    fr.onerror = () => resolve(null);
+    fr.readAsDataURL(file);
+  });
+}
+
+function renderThumbs(name) {
+  const root = mods[name].root, m = state[name];
+  const box = root.querySelector('[data-thumbs]');
+  box.innerHTML = '';
+  m.images.forEach((img, i) => {
+    const d = document.createElement('div'); d.className = 'thumb';
+    const im = document.createElement('img'); im.src = img.src; d.appendChild(im);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '✕'; b.setAttribute('aria-label', 'remove');
+    b.onclick = () => { m.images.splice(i, 1); renderThumbs(name); scheduleRender(name, 0); };
+    d.appendChild(b); box.appendChild(d);
+  });
+  root.querySelector('[data-clear-imgs]').classList.toggle('hidden', !m.images.length);
+}
+
+function setupModule(name) {
+  const root = mods[name].root, m = state[name];
+  const isHunt = name === 'hunt';
+  fillSelect(root.querySelector('[data-rows]'), isHunt ? 3 : 2, isHunt ? 15 : 8, isHunt ? 0 : 4, isHunt);
+  fillSelect(root.querySelector('[data-cols]'), isHunt ? 3 : 2, isHunt ? 15 : 8, isHunt ? 0 : 4, isHunt);
+
+  root.querySelectorAll('[data-tabs] button').forEach(b => b.addEventListener('click', () => {
+    m.mode = b.dataset.mode;
+    root.querySelectorAll('[data-tabs] button').forEach(x => x.classList.toggle('on', x === b));
+    root.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== m.mode));
+    scheduleRender(name, 0);
+  }));
+  root.querySelectorAll('textarea, [data-convert], [data-rows], [data-cols], [data-count-input], [data-free]').forEach(el =>
+    el.addEventListener(el.tagName === 'TEXTAREA' ? 'input' : 'change', () => scheduleRender(name)));
+  root.querySelectorAll('[data-font], [data-show-answer], [data-per-page]').forEach(el =>
+    el.addEventListener('change', () => scheduleRender(name, 0, true)));
+  const ti = root.querySelector('[data-title]');
+  ti.addEventListener('input', () => { ti.dataset.edited = ti.value ? '1' : ''; scheduleRender(name, 250, true); });
+  root.querySelector('[data-upload]').addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    const imgs = (await Promise.all(files.map(loadImageFile))).filter(Boolean);
+    m.images.push(...imgs);
+    renderThumbs(name); scheduleRender(name, 0);
+  });
+  root.querySelector('[data-clear-imgs]').addEventListener('click', () => { m.images = []; renderThumbs(name); scheduleRender(name, 0); });
+  root.querySelector('[data-shuffle]').addEventListener('click', () => { m.sig = ''; scheduleRender(name, 0); });
+  root.querySelector('[data-download]').addEventListener('click', () => downloadPdf(name));
+}
+
+const timers = {};
+function scheduleRender(name, delay = 300, keep = false) {
+  if (!keep) state[name].dirty = true;
+  clearTimeout(timers[name]);
+  timers[name] = setTimeout(() => render(name), delay);
+}
+
+function readOpts(name) {
+  const root = mods[name].root;
+  const val = s => root.querySelector(s);
+  return {
+    rows: +val('[data-rows]').value, cols: +val('[data-cols]').value,
+    font: val('[data-font]').value,
+    title: val('[data-title]').value.trim() || (name === 'hunt' ? t('huntTitle') : 'BINGO'),
+    answer: name === 'hunt' && val('[data-show-answer]').checked,
+    answerPage: name === 'hunt' && val('[data-answer-page]').checked,
+    count: Math.max(1, Math.min(100, Math.floor(+(val('[data-count-input]') || {}).value || 1))),
+    free: name === 'bingo' && val('[data-free]').checked,
+    perPage: name === 'bingo' ? +val('[data-per-page]').value : 1
+  };
+}
+
+function setWarn(name, msgs) {
+  const w = mods[name].root.querySelector('[data-warn]');
+  w.innerHTML = '';
+  msgs.forEach(msg => { const d = document.createElement('div'); d.textContent = msg; w.appendChild(d); });
+  w.classList.toggle('hidden', !msgs.length);
+}
+
+function textOfItems(items) { return items.map(i => i.label).join(''); }
+
+async function render(name) {
+  if (state.view !== name) return;
+  const root = mods[name].root, m = state[name];
+  const items = getItems(name);
+  const opts = readOpts(name);
+  root.querySelectorAll('[data-count]').forEach(el => { el.textContent = items.length ? t('nItems', { n: items.length }) : ''; });
+  const preview = root.querySelector('[data-preview]');
+  if (!items.length) { preview.innerHTML = `<div class="empty">${t('empty')}</div>`; setWarn(name, []); m.puzzle = m.cards = null; m.sig = ''; return; }
+
+  const sig = JSON.stringify([m.mode, items.map(i => i.id), opts.rows, opts.cols, opts.count, opts.free]);
+  if (name === 'hunt') {
+    if (sig !== m.sig || !m.puzzle) { m.puzzle = makePuzzle(items, opts.rows, opts.cols, m.mode === 'image'); m.sig = sig; }
+    const pz = m.puzzle, warns = [];
+    if (pz.unplaced.length) warns.push(t('unplaced', { w: pz.unplaced.map(w => w.label).join('、') }));
+    if (pz.fewCells) warns.push(t('fewCells'));
+    setWarn(name, warns);
+    await ensureFonts(textOfItems(items) + opts.title);
+    let cv = preview.querySelector('canvas.sheet');
+    if (!cv) { preview.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'sheet'; cv.width = PW; cv.height = PH; preview.appendChild(cv); }
+    drawHunt(cv.getContext('2d'), pz, opts);
+  } else {
+    if (sig !== m.sig || !m.cards) { m.cards = makeCards(items, opts.rows, opts.cols, opts.count, opts.free); m.sig = sig; }
+    const set = m.cards, warns = [];
+    if (set.short) warns.push(t('notEnough', { n: set.n, c: set.need }));
+    if (set.dup) warns.push(t('notUnique'));
+    setWarn(name, warns);
+    await ensureFonts(textOfItems(items) + opts.title);
+    const pages = Math.ceil(set.cards.length / opts.perPage);
+    const sc = 0.42;
+    const wrap = document.createElement('div'); wrap.className = 'cards';
+    for (let p = 0; p < pages; p++) {
+      const cv = document.createElement('canvas'); cv.className = 'sheet';
+      cv.width = Math.round(PW * sc); cv.height = Math.round(PH * sc);
+      const ctx = cv.getContext('2d'); ctx.scale(sc, sc);
+      drawBingoPage(ctx, set, p, opts.perPage, opts);
+      const fig = document.createElement('figure'); fig.appendChild(cv);
+      const cap = document.createElement('figcaption');
+      cap.textContent = opts.perPage === 1 ? t('cardNo', { n: p + 1 }) : `${t('cardNo', { n: p * 2 + 1 })}${p * 2 + 2 <= set.cards.length ? ' – ' + (p * 2 + 2) : ''}`;
+      fig.appendChild(cap); wrap.appendChild(fig);
+    }
+    preview.innerHTML = ''; preview.appendChild(wrap);
+  }
+}
+
+async function downloadPdf(name) {
+  if (!window.jspdf || !window.jspdf.jsPDF) { alert(t('pdfFail')); return; }
+  const root = mods[name].root, m = state[name];
+  clearTimeout(timers[name]);
+  await render(name);
+  const opts = readOpts(name);
+  if (name === 'hunt' ? !m.puzzle : !m.cards) { alert(t('empty')); return; }
+  const btn = root.querySelector('[data-download]');
+  const old = btn.textContent; btn.textContent = t('downloading'); btn.disabled = true;
+  try {
+    const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
+    const ctx = cv.getContext('2d');
+    const pages = [];
+    if (name === 'hunt') {
+      pages.push(() => drawHunt(ctx, m.puzzle, { ...opts, answer: false }));
+      if (opts.answerPage && !m.puzzle.image) pages.push(() => drawHunt(ctx, m.puzzle, { ...opts, answer: true }));
+    } else {
+      const n = Math.ceil(m.cards.cards.length / opts.perPage);
+      for (let p = 0; p < n; p++) pages.push(() => drawBingoPage(ctx, m.cards, p, opts.perPage, opts));
+    }
+    for (let i = 0; i < pages.length; i++) {
+      pages[i]();
+      if (i) pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+      if (i % 5 === 4) await new Promise(r => setTimeout(r, 0));
+    }
+    pdf.save(`${opts.title || t(name === 'hunt' ? 'huntFile' : 'bingoFile')}.pdf`);
+  } finally {
+    btn.textContent = old; btn.disabled = false;
+  }
+}
+
+/* ================= 啟動 ================= */
+setupModule('hunt'); setupModule('bingo');
+applyI18n();
+document.querySelectorAll('[data-script]').forEach(b => b.addEventListener('click', () => setScript(b.dataset.script)));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { location.hash = ''; }));
+window.addEventListener('hashchange', route);
+window.addEventListener('load', () => { if (state.view !== 'cover') { state[state.view].sig = ''; scheduleRender(state.view, 0); } });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.view !== 'cover') scheduleRender(state.view, 0, true); });
+route();
+})();
+</script>
+</body>
+</html>

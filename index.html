@@ -179,7 +179,7 @@
   .car .wheel { width:38px; height:38px; border-radius:50%; background:#2B1D1A; border:5px solid #F7DC6F; box-shadow:inset 0 0 0 5px #2B1D1A; }
   .car .link { position:absolute; right:-29px; bottom:44px; width:29px; height:8px; background:#C0392B; border-radius:4px; transform:scaleX(0); transform-origin:left; transition:transform .35s ease; z-index:2; }
   .car.connected .link { transform:scaleX(1); }
-  .car.current .body { outline:4px solid #F39C12; outline-offset:2px; }
+  .car.current { transform:translateX(20px); } .car.current .body { outline:4px solid #F39C12; outline-offset:2px; } .car.wrong { transform:translateX(20px); }
   .car.current.red .body { background:#F5B7B1; } .car.current.blue .body { background:#AED6F1; }
   .car.wrong .body { background:#F2F2F2; outline:4px solid #C0392B; outline-offset:2px; animation:carshake .4s; }
   .car.wrong .window input { color:#922B21; text-decoration:line-through; }
@@ -187,7 +187,7 @@
   .car .teamtag { position:absolute; top:-14px; left:-4px; font-weight:900; font-size:.95rem; padding:.05em .55em; border-radius:999px; color:#fff; z-index:3; }
   .car .teamtag.red { background:#C0392B; } .car .teamtag.blue { background:#2471A3; }
   @keyframes carshake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
-  @keyframes carjoin { 0%{transform:translateX(26px)} 60%{transform:translateX(-4px)} 100%{transform:translateX(0)} }
+  @keyframes carjoin { 0%{transform:translateX(20px)} 70%{transform:translateX(-4px)} 100%{transform:translateX(0)} }
   .car.just-joined { animation:carjoin .45s ease; }
   .popup-mask { position:fixed; inset:0; background:rgba(43,29,26,.45); display:flex; align-items:center; justify-content:center; z-index:50; }
   .popup { background:#F8F4EC; border:2px solid #2B1D1A; padding:2.2rem 3rem; text-align:center; max-width:90vw; }

@@ -178,6 +178,7 @@
   .input-row .chain-msg { flex:1 1 240px; min-width:0; margin-top:0; text-align:center; font-size:1.05em; min-height:1.5em; padding:.25em .6em; }
   .input-row .chain-msg:empty { display:none; }
   .input-row .mode-seg, .input-row .hw-bar { flex:0 0 auto; }
+  .input-row .memory-clear { flex:0 0 auto; background:#fff; border:1.5px solid #C9BBA6; color:#5A4A3A; font-size:.85rem; font-weight:700; padding:.3em .7em; cursor:pointer; }
   .chain-msg { min-height:1.7em; margin-top:.45rem; padding:.35em .7em; background:#fff; border:1.5px solid #C9BBA6; font-size:1.25em; font-weight:700; }
   .chain-msg.err { background:#FDEDEC; border-color:#C0392B; color:#922B21; }
   .chain-msg.ok { background:#EAFAF1; border-color:#229954; color:#145A32; }
@@ -403,13 +404,14 @@
       </div>
     </div>
     <div class="chain-rules"><ul>
-      <li data-i18n="chainRule1">能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以。</li>
+      <li data-i18n="chainRule1">能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以；但不能把上一節的字重打進來，學→學生算錯，要打生或生活。</li>
       <li data-i18n="chainRule2">一節車廂打字按 Enter，對了車廂連上；打幾字得幾分。</li>
       <li data-i18n="chainRule3">打錯 bu 聲，換另一隊在同一節更正，改對照字數給分（幾字幾分），沒改對一直換隊輪。</li>
       <li data-i18n="chainRule5">老師判定按 ⭕️❎：判錯按 ⭕️ 變對連上，判對按 ❎ 變錯斷開。</li>
       <li data-i18n="chainRule6">每節限時從開始打字算，超時 bu 聲不計分、換另一隊更正（填0不限時）。</li>
       <li data-i18n="chainRule4">重複的詞不行；破音字可用其他讀音接。</li>
       <li data-i18n="chainRule7">不會打字可用手寫（老師按對／錯）或口說（按麥克風說詞）。</li>
+      <li data-i18n="chainRule8">老師按 ⭕️❎ 的判定會記在這台裝置的瀏覽器裡，下次同一組詞照老師的判定，不再判錯；換裝置不跟著。</li>
     </ul></div>
     <div class="input-row">
       <div class="mode-seg" id="mode-seg">
@@ -429,6 +431,7 @@
         <button type="button" class="hw-clear" id="hw-clear" data-i18n="chainHwClear">清除重寫</button>
       </span>
     </div>
+      <button type="button" class="memory-clear" id="chain-memory-clear" data-i18n="chainMemoryClear">清除判定記憶</button>
       <div class="chain-msg" id="chain-msg"></div>
     </div>
     <div class="train-top">
@@ -462,7 +465,7 @@ const I18N = {
     appTitle: '詞語遊戲', appSub: '輸入生詞，馬上做出尋寶單和 BINGO 卡', chooseScript: '請先選擇簡體或繁體', footer: 'Shelleytaiwan 製作 · 2027 · 請勿商用',
     chainTitle: '詞語接龍', chainDesc: '紅藍兩組，火車車廂打字接龍',
     chainMinutes: '預計玩多久（分鐘）', chainStart: '起始詞', chainStartPh: '例如：學', chainStartBtn: '開始', chainLeft: '剩下',
-    chainRule1: '能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以。',
+    chainRule1: '能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以；但不能把上一節的字重打進來，學→學生算錯，要打生或生活。', chainRepeatPrev: 'bu！「{w}」把上一節的「{c}」重打了，要用新字開始接。換{team}在同一節更正，改對照字數給分（幾字幾分）。',
     chainRule2: '一節車廂打字按 Enter，對了車廂連上；打幾字得幾分。',
     chainRule3: '打錯 bu 聲，換另一隊在同一節更正，改對照字數給分（幾字幾分），沒改對一直換隊輪。',
     chainRule5: '老師判定按 ⭕️❎：判錯按 ⭕️ 變對連上，判對按 ❎ 變錯斷開。', chainJudge: '老師判定',
@@ -473,7 +476,7 @@ const I18N = {
     chainLimit: '每節限時（秒）', chainCarLeft: '這節剩下',
     chainModeType: '⌨ 打字', chainModeHand: '✏ 手寫', chainModeVoice: '🎤 口說',
     chainHwScore: '寫了幾個字', chainHwTail: '最後一個字', chainHwClear: '清除重寫', chainHwOk: '✓ 對', chainHwBad: '✗ 錯',
-    chainRule7: '不會打字可用手寫（老師按對／錯）或口說（按麥克風說詞）。',
+    chainRule7: '不會打字可用手寫（老師按對／錯）或口說（按麥克風說詞）。', chainRule8: '老師按 ⭕️❎ 的判定會記在這台裝置的瀏覽器裡，下次同一組詞照老師的判定，不再判錯；換裝置不跟著。', chainMemoryClear: '清除判定記憶', chainMemoryCleared: '老師判定記憶已清除。', chainMemoryBad: 'bu！老師上次判定「{c}」接「{w}」算錯。換{team}在同一節更正，改對照字數給分（幾字幾分）。',
     chainHwNeed: '先在車廂裡寫字，老師再按對／錯。',
     chainHwGood: '喀噹！手寫連上了，+{n}分！換{team}，用「{c}」開始接。',
     chainHwBadMsg: 'bu！手寫算錯。換{team}在同一節更正，改對照字數給分（幾字幾分）。',
@@ -522,7 +525,7 @@ const I18N = {
     appTitle: '词语游戏', appSub: '输入生词，马上做出寻宝单和 BINGO 卡', chooseScript: '请先选择简体或繁体', footer: 'Shelleytaiwan 制作 · 2027 · 请勿商用',
     chainTitle: '词语接龙', chainDesc: '红蓝两组，火车车厢打字接龙',
     chainMinutes: '预计玩多久（分钟）', chainStart: '起始词', chainStartPh: '例如：学', chainStartBtn: '开始', chainLeft: '剩下',
-    chainRule1: '能组词就对：学→生→活→动→物（动物）、动→作（动作）都可以。',
+    chainRule1: '能组词就对：学→生→活→动→物（动物）、动→作（动作）都可以；但不能把上一节的字重打进来，学→学生算错，要打生或生活。', chainRepeatPrev: 'bu！“{w}”把上一节的“{c}”重打了，要用新字开始接。换{team}在同一节更正，改对照字数给分（几字几分）。',
     chainRule2: '一节车厢打字按 Enter，对了车厢连上；打几字得几分。',
     chainRule3: '打错 bu 声，换另一队在同一节更正，改对照字数给分（几字几分），没改对一直换队轮。',
     chainRule5: '老师判定按 ⭕️❎：判错按 ⭕️ 变对连上，判对按 ❎ 变错断开。', chainJudge: '老师判定',
@@ -533,7 +536,7 @@ const I18N = {
     chainLimit: '每节限时（秒）', chainCarLeft: '这节剩下',
     chainModeType: '⌨ 打字', chainModeHand: '✏ 手写', chainModeVoice: '🎤 口说',
     chainHwScore: '写了几个字', chainHwTail: '最后一个字', chainHwClear: '清除重写', chainHwOk: '✓ 对', chainHwBad: '✗ 错',
-    chainRule7: '不会打字可用手写（老师按对／错）或口说（按麦克风说词）。',
+    chainRule7: '不会打字可用手写（老师按对／错）或口说（按麦克风说词）。', chainRule8: '老师按 ⭕️❎ 的判定会记在这台装置的浏览器里，下次同一组词照老师的判定，不再判错；换装置不跟着。', chainMemoryClear: '清除判定记忆', chainMemoryCleared: '老师判定记忆已清除。', chainMemoryBad: 'bu！老师上次判定“{c}”接“{w}”算错。换{team}在同一节更正，改对照字数给分（几字几分）。',
     chainHwNeed: '先在车厢里写字，老师再按对／错。',
     chainHwGood: '咔当！手写连上了，+{n}分！换{team}，用“{c}”开始接。',
     chainHwBadMsg: 'bu！手写算错。换{team}在同一节更正，改对照字数给分（几字几分）。',
@@ -997,6 +1000,7 @@ function applyI18n() {
     const sels = mods[name].root.querySelectorAll('[data-rows] option[value="0"], [data-cols] option[value="0"]');
     sels.forEach(o => { o.textContent = t('auto'); });
   }
+  if (typeof memoryUI === 'function') memoryUI();
 }
 
 function setScript(s) {
@@ -1367,8 +1371,9 @@ function handJudge(ok) {
   if (!ok) {
     buSound();
     car.classList.add('wrong'); car.classList.remove('just-joined');
-    train.last = { ok: false, word: tail, team: train.team, carTeam: train.carTeam, wasFixing: train.fixing, img, scoreOverride: n };
+    train.last = { ok: false, word: tail, prev: lastChar(), team: train.team, carTeam: train.carTeam, wasFixing: train.fixing, img, scoreOverride: n };
     train.fixing = true;
+    rememberJudgment(lastChar(), tail, false);
     switchTeam(); // 手寫錯換另一隊更正
     chainMsg(t('chainHwBadMsg', { team: teamName(train.team) }), 'err');
     clearCanvas(); $c('hw-tail').value = '';
@@ -1376,9 +1381,11 @@ function handJudge(ok) {
     return;
   }
   const wasFixing = train.fixing;
+  const prevChar = lastChar();
+  rememberJudgment(prevChar, tail, true);
   train.scores[train.team] += n;
   train.words.push(tail);
-  train.last = { ok: true, word: tail, team: train.team, carTeam: train.carTeam, score: n, wasFixing, img, scoreOverride: n };
+  train.last = { ok: true, word: tail, prev: prevChar, team: train.team, carTeam: train.carTeam, score: n, wasFixing, img, scoreOverride: n };
   train.fixing = false;
   const done = makeCar(tail, { connected: true, team: train.carTeam, score: n, img });
   done.classList.add('just-joined');
@@ -1448,13 +1455,30 @@ function carTimeout() {
   chainMsg(t('chainTimeout', { team: teamName(train.team) }), 'err');
   resetModeToType(); input.select();
 }
+/* 老師判定記憶：存在這台裝置瀏覽器 localStorage，換裝置不跟著 */
+const MEMORY_KEY = 'chain-teacher-memory-v1';
+function loadMemory() { try { const m = JSON.parse(localStorage.getItem(MEMORY_KEY) || '{}'); return { good: Array.isArray(m.good) ? m.good : [], bad: Array.isArray(m.bad) ? m.bad : [] }; } catch (e) { return { good: [], bad: [] }; } }
+function memoryUI() { const b = $c('chain-memory-clear'); if (!b) return; const m = loadMemory(), n = m.good.length + m.bad.length;
+  b.textContent = t('chainMemoryClear') + (n ? '（' + n + '）' : ''); }
+function rememberJudgment(prev, word, ok) {
+  if (!prev || !word) return;
+  const key = prev + '|' + word, m = loadMemory();
+  m.good = m.good.filter(k => k !== key); m.bad = m.bad.filter(k => k !== key);
+  (ok ? m.good : m.bad).push(key);
+  try { localStorage.setItem(MEMORY_KEY, JSON.stringify(m)); } catch (e) {}
+  memoryUI();
+}
 function judge(word) {
   const prev = train.words[train.words.length - 1] || '';
   const lc = lastChar(), a = Array.from(word), pa = Array.from(prev);
   if (!/^[\u4e00-\u9fff]+$/.test(word)) return { ok: false, key: 'chainNotHan' };
   if (TYPO[word]) return { ok: false, key: 'chainTypo', hint: TYPO[word] };
   if (train.words.includes(word)) return { ok: false, key: 'chainDup' };
-  if (a[0] === lc) return { ok: true };
+  const mem = loadMemory(), memKey = lc + '|' + word;
+  if (mem.bad.includes(memKey)) return { ok: false, key: 'chainMemoryBad' };
+  if (mem.good.includes(memKey)) return { ok: true };
+  // 不能把上一節的字重打進來組詞：學→學生判錯，要打生/生活
+  if (a.length > 1 && a[0] === lc) return { ok: false, key: 'chainRepeatPrev' };
   const words = chainWords();
   // 能組詞就對：上一字+本詞、本詞+上一字、上一詞+本詞、本詞+上一詞，任一是詞就算
   if (words.has(lc + word) || words.has(word + lc) || words.has(prev + word) || words.has(word + prev)) return { ok: true };
@@ -1477,7 +1501,7 @@ function submitCar() {
   if (!res.ok) {
     buSound();
     car.classList.add('wrong'); car.classList.remove('just-joined');
-    train.last = { ok: false, word, team: train.team, carTeam: train.carTeam, wasFixing: train.fixing };
+    train.last = { ok: false, word, prev: lastChar(), team: train.team, carTeam: train.carTeam, wasFixing: train.fixing };
     train.fixing = true;
     switchTeam(); // 寫錯換另一隊更正
     chainMsg(t(res.key, { w: word, c: lastChar(), hint: res.hint || '', team: teamName(train.team) }), 'err');
@@ -1486,9 +1510,10 @@ function submitCar() {
   }
   const wasFixing = train.fixing;
   const n = Array.from(word).length; // 更正成功也照字數給分
+  const prevChar = lastChar();
   train.scores[train.team] += n;
   train.words.push(word);
-  train.last = { ok: true, word, team: train.team, carTeam: train.carTeam, score: n, wasFixing };
+  train.last = { ok: true, word, prev: prevChar, team: train.team, carTeam: train.carTeam, score: n, wasFixing };
   train.fixing = false;
   // 車廂標籤照節次紅藍嚴格交替（更正隊得分，但標籤不跟更正隊，免得同隊連續）
   const done = makeCar(word, { connected: true, team: train.carTeam, score: n });
@@ -1508,6 +1533,7 @@ function rejudge() {
   if (!last || !last.word) return chainMsg(t('chainRejudgeNone'), 'err');
   stopCarTimer();
   if (!last.ok) {
+    rememberJudgment(last.prev, last.word, true);
     // AI 說錯，老師重判變對：連上、補分給原來那隊
     const input = currentInput(); if (!input) return;
     const word = last.word, car = input.closest('.car');
@@ -1521,7 +1547,7 @@ function rejudge() {
     const cars = document.querySelectorAll('#train .car');
     if (cars.length >= 2) cars[cars.length - 2].classList.add('connected');
     clankSound();
-    train.last = { ok: true, word, team: last.team, carTeam: train.carTeam, score: n, wasFixing: last.wasFixing, img: last.img || null, scoreOverride: last.scoreOverride || null };
+    train.last = { ok: true, word, prev: last.prev, team: last.team, carTeam: train.carTeam, score: n, wasFixing: last.wasFixing, img: last.img || null, scoreOverride: last.scoreOverride || null };
     train.carTeam = otherTeam(train.carTeam);
     train.team = train.carTeam; // 下一節另一隊，嚴格交替
     addCurrentCar(); chainTeamUI(); resetModeToType();
@@ -1529,6 +1555,7 @@ function rejudge() {
     return;
   }
   // AI 說對，老師重判變錯：斷開、扣回分、換另一隊更正
+  rememberJudgment(last.prev, last.word, false);
   const word = last.word;
   train.scores[last.team] -= last.score;
   if (train.words[train.words.length - 1] === word) train.words.pop();
@@ -1540,7 +1567,7 @@ function rejudge() {
   const remain = document.querySelectorAll('#train .car');
   if (remain.length) remain[remain.length - 1].classList.remove('connected');
   buSound();
-  train.last = { ok: false, word, team: last.team, carTeam: last.carTeam || train.carTeam, wasFixing: last.wasFixing, img: last.img || null, scoreOverride: last.scoreOverride || null };
+  train.last = { ok: false, word, prev: last.prev, team: last.team, carTeam: last.carTeam || train.carTeam, wasFixing: last.wasFixing, img: last.img || null, scoreOverride: last.scoreOverride || null };
   train.fixing = true;
   train.carTeam = last.carTeam || otherTeam(train.carTeam); // 這節的標籤隊不變
   train.team = otherTeam(last.team); // 另一隊更正
@@ -1654,11 +1681,11 @@ function teacherJudge(ok) {
   // 打字/口說已打了還沒 Enter：老師直接判定這一節
   if (typed && (!train.last || train.last.ok || convertText(typed) !== train.last.word)) {
     if (ok) { // 強制算對連上
-      const word = convertText(typed); stopCarTimer();
+      const word = convertText(typed); stopCarTimer(); const prevChar = lastChar(); rememberJudgment(prevChar, word, true);
       const car = input.closest('.car'); const wasFixing = train.fixing;
       const n = Array.from(word).length;
       train.scores[train.team] += n; train.words.push(word);
-      train.last = { ok: true, word, team: train.team, carTeam: train.carTeam, score: n, wasFixing };
+      train.last = { ok: true, word, prev: prevChar, team: train.team, carTeam: train.carTeam, score: n, wasFixing };
       train.fixing = false;
       const done = makeCar(word, { connected: true, team: train.carTeam, score: n });
       done.classList.add('just-joined'); car.replaceWith(done);
@@ -1671,10 +1698,10 @@ function teacherJudge(ok) {
       return;
     }
     // 老師按 ❎：這一節算錯，換另一隊更正
-    stopCarTimer(); buSound();
+    stopCarTimer(); buSound(); rememberJudgment(lastChar(), convertText(typed), false);
     const car = input.closest('.car');
     car.classList.add('wrong'); car.classList.remove('just-joined');
-    train.last = { ok: false, word: convertText(typed), team: train.team, carTeam: train.carTeam, wasFixing: train.fixing };
+    train.last = { ok: false, word: convertText(typed), prev: lastChar(), team: train.team, carTeam: train.carTeam, wasFixing: train.fixing };
     train.fixing = true; switchTeam();
     chainMsg(t('chainRejudgeBad', { w: convertText(typed), team: teamName(train.team) }), 'err');
     resetModeToType(); input.select();
@@ -1694,6 +1721,8 @@ document.querySelectorAll('#hw-scores button').forEach(b => b.addEventListener('
 $c('hw-ok').addEventListener('click', () => teacherJudge(true));
 $c('hw-bad').addEventListener('click', () => teacherJudge(false));
 $c('hw-clear').addEventListener('click', clearCanvas);
+$c('chain-memory-clear').addEventListener('click', () => { try { localStorage.removeItem(MEMORY_KEY); } catch (e) {} memoryUI(); chainMsg(t('chainMemoryCleared'), 'ok'); });
+memoryUI();
 chainBuild();
 
 /* ================= 啟動 ================= */

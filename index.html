@@ -172,6 +172,10 @@
   .score-line .r { color:#C0392B; } .score-line .b { color:#2471A3; }
   .chain-rules { margin-top:.45rem; padding:.4em .8em; background:#fff; border:1.5px solid #C9BBA6; font-size:16.5px; }
   .chain-rules ul { margin:0; padding-left:1.15em; line-height:1.4; font-weight:700; display:flex; flex-wrap:wrap; gap:0 1.6em; }
+  .input-row { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin-top:.5rem; background:#FFF3E0; border:2px solid #F39C12; padding:.55rem .9rem; }
+  .input-row .mode-seg button { font-size:1.35em; padding:.35em 1em; }
+  .input-row .hw-bar { margin-top:0; background:transparent; border:0; padding:0; }
+  .input-row .chain-msg { flex:1 1 260px; margin-top:0; }
   .chain-msg { min-height:1.7em; margin-top:.45rem; padding:.35em .7em; background:#fff; border:1.5px solid #C9BBA6; font-size:1.25em; font-weight:700; }
   .chain-msg.err { background:#FDEDEC; border-color:#C0392B; color:#922B21; }
   .chain-msg.ok { background:#EAFAF1; border-color:#229954; color:#145A32; }
@@ -401,11 +405,6 @@
       <label class="field"><span data-i18n="chainLimit">每節限時（秒）</span><input type="number" id="chain-limit" min="0" max="300" step="1" value="10"></label>
       <label class="field"><span data-i18n="chainStart">起始詞</span><input type="text" id="chain-start" data-i18n-ph="chainStartPh" value="學"></label>
       <button type="button" class="btn primary" id="chain-new" data-i18n="chainStartBtn">開始</button>
-      <div class="mode-seg" id="mode-seg">
-        <button type="button" data-mode="type" class="on" data-i18n="chainModeType">打字</button>
-        <button type="button" data-mode="hand" data-i18n="chainModeHand">手寫</button>
-        <button type="button" data-mode="voice" data-i18n="chainModeVoice">口說</button>
-      </div>
       <div class="team-row">
         <button type="button" class="team-btn red on" id="team-red" data-i18n="redTeam">紅隊</button>
         <button type="button" class="team-btn blue" id="team-blue" data-i18n="blueTeam">藍隊</button>
@@ -416,6 +415,21 @@
       <div class="car-clock" id="car-clock"><span data-i18n="chainCarLeft">這節剩下</span><strong id="car-clock-num">10</strong></div>
       <div class="train-clock" id="train-clock"><span data-i18n="chainLeft">剩下</span><strong id="train-clock-num">5:00</strong></div>
     </div>
+    <div class="chain-rules"><ul>
+      <li data-i18n="chainRule1">能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以。</li>
+      <li data-i18n="chainRule2">一節車廂打字按 Enter，對了車廂連上；打幾字得幾分。</li>
+      <li data-i18n="chainRule3">打錯 bu 聲，換另一隊在同一節更正，改對照字數給分（幾字幾分），沒改對一直換隊輪。</li>
+      <li data-i18n="chainRule5">老師判定按上面 ⭕️❎：判錯按 ⭕️ 變對連上，判對按 ❎ 變錯斷開。</li>
+      <li data-i18n="chainRule6">每節限時從開始打字算，超時 bu 聲不計分、換另一隊更正（填0不限時）。</li>
+      <li data-i18n="chainRule4">重複的詞不行；破音字可用其他讀音接。</li>
+      <li data-i18n="chainRule7">不會打字可用手寫（老師按對／錯）或口說（按麥克風說詞）。</li>
+    </ul></div>
+    <div class="input-row">
+      <div class="mode-seg" id="mode-seg">
+        <button type="button" data-mode="type" class="on" data-i18n="chainModeType">打字</button>
+        <button type="button" data-mode="hand" data-i18n="chainModeHand">手寫</button>
+        <button type="button" data-mode="voice" data-i18n="chainModeVoice">口說</button>
+      </div>
     <div class="hw-bar" id="hw-bar">
       <span data-i18n="chainJudge">老師判定</span>
       <button type="button" class="hw-ok" id="hw-ok" title="⭕️">⭕️</button>
@@ -429,16 +443,8 @@
         <button type="button" class="hw-clear" id="hw-clear" data-i18n="chainHwClear">清除重寫</button>
       </span>
     </div>
-    <div class="chain-rules"><ul>
-      <li data-i18n="chainRule1">能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以。</li>
-      <li data-i18n="chainRule2">一節車廂打字按 Enter，對了車廂連上；打幾字得幾分。</li>
-      <li data-i18n="chainRule3">打錯 bu 聲，換另一隊在同一節更正，改對照字數給分（幾字幾分），沒改對一直換隊輪。</li>
-      <li data-i18n="chainRule5">老師判定按上面 ⭕️❎：判錯按 ⭕️ 變對連上，判對按 ❎ 變錯斷開。</li>
-      <li data-i18n="chainRule6">每節限時從開始打字算，超時 bu 聲不計分、換另一隊更正（填0不限時）。</li>
-      <li data-i18n="chainRule4">重複的詞不行；破音字可用其他讀音接。</li>
-      <li data-i18n="chainRule7">不會打字可用手寫（老師按對／錯）或口說（按麥克風說詞）。</li>
-    </ul></div>
-    <div class="chain-msg" id="chain-msg"></div>
+      <div class="chain-msg" id="chain-msg"></div>
+    </div>
     <div class="train-yard" id="train-yard"><div class="train" id="train"></div></div>
   </section>
 
@@ -1555,11 +1561,11 @@ function timeUp() {
   if (train.over) return;
   train.over = true; stopClock(); clockUI();
   const input = currentInput(); if (input) input.disabled = true;
-  chainMsg(t('chainTimeUp'), 'ok');
   chainScorePopup();
 }
 function chainBuild() {
   stopClock(); stopCarTimer();
+  train.mode = 'type';
   $c('hw-tail').value = '';
   train.words = []; train.scores = { red: 0, blue: 0 }; train.team = 'red'; train.carTeam = 'red'; train.fixing = false; train.over = false; train.last = null;
   const start = convertText(($c('chain-start').value || '').trim()) || convertText('學');

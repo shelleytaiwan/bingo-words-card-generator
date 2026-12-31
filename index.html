@@ -413,7 +413,6 @@
     </ul></div>
     <div class="input-row">
       <div class="mode-seg" id="mode-seg">
-        <button type="button" data-mode="type" class="on" data-i18n="chainModeType">⌨ 打字</button>
         <button type="button" data-mode="hand" data-i18n="chainModeHand">✏ 手寫</button>
         <button type="button" data-mode="voice" data-i18n="chainModeVoice">🎤 口說</button>
       </div>
@@ -1329,6 +1328,10 @@ function applyModeUI() {
   const cur = document.querySelector('.car.current');
   if (cur) { cur.classList.toggle('hand', train.mode === 'hand'); cur.classList.toggle('voice', train.mode === 'voice'); }
 }
+function resetModeToType() { // 每節判定完成回復默認打字，下一位要手寫/口說再自己點選
+  train.mode = 'type'; applyModeUI();
+  const input = currentInput(); if (input && !train.over) input.focus();
+}
 function setMode(m) {
   train.mode = m; applyModeUI();
   if (m === 'voice' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) chainMsg(t('chainVoiceNo'), 'err');
@@ -1369,6 +1372,7 @@ function handJudge(ok) {
     switchTeam(); // 手寫錯換另一隊更正
     chainMsg(t('chainHwBadMsg', { team: teamName(train.team) }), 'err');
     clearCanvas(); $c('hw-tail').value = '';
+    resetModeToType();
     return;
   }
   const wasFixing = train.fixing;
@@ -1385,7 +1389,7 @@ function handJudge(ok) {
   train.carTeam = otherTeam(train.carTeam);
   train.team = train.carTeam;
   $c('hw-tail').value = '';
-  addCurrentCar(); chainTeamUI();
+  addCurrentCar(); chainTeamUI(); resetModeToType();
   chainMsg(t('chainHwGood', { n, team: teamName(train.team), c: lastChar() }), 'ok');
 }
 function voiceStart() {
@@ -1442,7 +1446,7 @@ function carTimeout() {
   switchTeam(); // 超時換另一隊更正
   if (train.mode === 'hand') { clearCanvas(); $c('hw-tail').value = ''; }
   chainMsg(t('chainTimeout', { team: teamName(train.team) }), 'err');
-  input.select(); input.focus();
+  resetModeToType(); input.select();
 }
 function judge(word) {
   const prev = train.words[train.words.length - 1] || '';
@@ -1477,7 +1481,7 @@ function submitCar() {
     train.fixing = true;
     switchTeam(); // 寫錯換另一隊更正
     chainMsg(t(res.key, { w: word, c: lastChar(), hint: res.hint || '', team: teamName(train.team) }), 'err');
-    input.select(); input.focus();
+    resetModeToType(); input.select();
     return;
   }
   const wasFixing = train.fixing;
@@ -1495,7 +1499,7 @@ function submitCar() {
   clankSound();
   train.carTeam = otherTeam(train.carTeam);
   train.team = train.carTeam; // 下一節換另一隊，嚴格交替
-  addCurrentCar(); chainTeamUI();
+  addCurrentCar(); chainTeamUI(); resetModeToType();
   chainMsg(t(wasFixing ? 'chainFixGood' : 'chainGood', { w: word, n, team: teamName(train.team), c: lastChar() }), 'ok');
 }
 function rejudge() {
@@ -1520,7 +1524,7 @@ function rejudge() {
     train.last = { ok: true, word, team: last.team, carTeam: train.carTeam, score: n, wasFixing: last.wasFixing, img: last.img || null, scoreOverride: last.scoreOverride || null };
     train.carTeam = otherTeam(train.carTeam);
     train.team = train.carTeam; // 下一節另一隊，嚴格交替
-    addCurrentCar(); chainTeamUI();
+    addCurrentCar(); chainTeamUI(); resetModeToType();
     chainMsg(t('chainRejudgeGood', { w: word, n, team: teamName(train.team) }), 'ok');
     return;
   }
@@ -1547,7 +1551,7 @@ function rejudge() {
     im.onload = () => { cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); cv.dataset.dirty = '1'; }; im.src = last.img; }
   chainTeamUI();
   chainMsg(t('chainRejudgeBad', { w: word, team: teamName(train.team) }), 'err');
-  if (train.mode === 'type') { input.select(); input.focus(); }
+  resetModeToType(); input.select();
 }
 function clockUI() {
   const num = $c('train-clock-num'), box = $c('train-clock');
@@ -1662,7 +1666,7 @@ function teacherJudge(ok) {
       if (cars.length >= 2) cars[cars.length - 2].classList.add('connected');
       clankSound();
       train.carTeam = otherTeam(train.carTeam); train.team = train.carTeam;
-      addCurrentCar(); chainTeamUI();
+      addCurrentCar(); chainTeamUI(); resetModeToType();
       chainMsg(t('chainRejudgeGood', { w: word, n, team: teamName(train.team) }), 'ok');
       return;
     }
@@ -1673,7 +1677,7 @@ function teacherJudge(ok) {
     train.last = { ok: false, word: convertText(typed), team: train.team, carTeam: train.carTeam, wasFixing: train.fixing };
     train.fixing = true; switchTeam();
     chainMsg(t('chainRejudgeBad', { w: convertText(typed), team: teamName(train.team) }), 'err');
-    input.select(); input.focus();
+    resetModeToType(); input.select();
     return;
   }
   // 已判定過：⭕️ 把判錯變對、❎ 把判對變錯（取代重判）
@@ -1682,7 +1686,7 @@ function teacherJudge(ok) {
   if (!ok && train.last.ok) return rejudge();
   chainMsg(t('chainRejudgeNone'), 'err');
 }
-document.querySelectorAll('#mode-seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('#mode-seg button').forEach(b => b.addEventListener('click', () => setMode(train.mode === b.dataset.mode ? 'type' : b.dataset.mode))); // 默認打字不設按鍵，再點一次手寫/口說回復打字
 document.querySelectorAll('#hw-scores button').forEach(b => b.addEventListener('click', () => {
   train.hwScore = parseInt(b.dataset.n, 10);
   document.querySelectorAll('#hw-scores button').forEach(x => x.classList.toggle('on', x === b));

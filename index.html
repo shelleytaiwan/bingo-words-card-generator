@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bingo詞語卡生成器</title>
-<meta name="description" content="給學生複習詞語的工具：生詞尋寶、BINGO卡，可下載 PDF。">
+<title>詞語遊戲</title>
+<meta name="description" content="給學生複習詞語的工具：生詞尋寶、BINGO卡、詞語接龍。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@600;900&family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+TC:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js" defer></script>
 <style>
@@ -119,6 +119,62 @@
   .cards figcaption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: .3rem; }
   .busy { position: absolute; top: .8rem; right: 1rem; color: var(--muted); font-size: .85rem; }
 
+
+  /* ---------- 詞語遊戲封面（量詞練習模板） ---------- */
+  body { background: #EFE9DF; color: #2B1D1A; }
+  .cover { padding-top: 4.5rem; }
+  .cover h1 { font-family: "Noto Serif TC","Noto Serif SC",serif; font-size: 3.6rem; font-weight: 900; letter-spacing: .08em; margin-bottom: 1.6rem; }
+  body.cn .cover h1, body.cn .module h2, body.cn .topbar h2 { font-family: "Noto Serif SC","Noto Serif TC",serif; }
+  .cover .sub { display: none; }
+  .script-pick .lbl { display: none; }
+  .seg { background: transparent; border: 0; border-radius: 0; padding: 0; gap: 0; }
+  .seg button { border: 1.5px solid #2B1D1A; border-radius: 0; padding: .35em 1.1em; color: #2B1D1A; background: #F8F4EC; }
+  .seg button + button { border-left: 0; }
+  .seg button.on { background: #2B1D1A; color: #F8F4EC; }
+  .modules { grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 2.6rem; }
+  @media (max-width: 700px) { .modules { grid-template-columns: 1fr; } }
+  .module { background: #F8F4EC; border: 1.5px solid #C9BBA6; border-radius: 0; box-shadow: none; padding: 3.2rem 1rem; }
+  .module:hover, .module:focus-visible { transform: none; border-color: #9A3F22; }
+  .module .icon { display: none; }
+  .module h2 { font-family: "Noto Serif TC","Noto Serif SC",serif; font-size: 2rem; margin: 0 0 .5rem; }
+  .topbar h2 { font-family: "Noto Serif TC","Noto Serif SC",serif; }
+  footer { font-size: .95rem; color: #6B5B4F; }
+
+  /* ---------- 詞語接龍 ---------- */
+  body.chain-mode .app { width: 94vw; max-width: none; padding-top: .4rem; }
+  body.chain-mode footer { display: none; }
+  body.chain-mode .topbar { margin-bottom: .4rem; }
+  body.chain-mode .topbar h2 { font-size: 1.4rem; }
+  .chain-wrap { display: grid; grid-template-columns: 250px minmax(0,1fr); gap: 1rem; height: calc(100dvh - 5.4rem); min-height: 480px; }
+  @media (max-width: 700px) { .chain-wrap { grid-template-columns: 1fr; height: auto; } .chain-board { height: 92vw; } }
+  .chain-side { background: #F8F4EC; border: 1.5px solid #C9BBA6; padding: .9rem; overflow-y: auto; }
+  .chain-side h3 { margin: .9rem 0 .4rem; font-size: 1rem; }
+  .chain-side h3:first-child { margin-top: 0; }
+  .chain-side textarea { min-height: 4.5em; }
+  .team-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .team-btn { border: 2px solid #C9BBA6; background: #fff; padding: .55em 0; font-weight: 900; font-size: 1.05rem; }
+  .team-btn.red.on { background: #C0392B; border-color: #C0392B; color: #fff; }
+  .team-btn.blue.on { background: #2471A3; border-color: #2471A3; color: #fff; }
+  .score-line { display: flex; justify-content: space-between; font-weight: 900; font-size: 1.1rem; margin-top: .5rem; }
+  .score-line .r { color: #C0392B; } .score-line .b { color: #2471A3; }
+  .chain-msg { min-height: 2.6em; margin-top: .6rem; padding: .5em .6em; background: #fff; border: 1.5px solid #C9BBA6; font-size: .95rem; }
+  .chain-msg.err { background: #FDEDEC; border-color: #C0392B; color: #922B21; font-weight: 700; }
+  .chain-msg.ok { background: #EAFAF1; border-color: #229954; color: #145A32; font-weight: 700; }
+  .chain-board { display: grid; gap: 0; border: 2.5px solid #2B1D1A; background: #fff; height: 100%; }
+  .cell { position: relative; border: .5px solid #B8A88F; background: #fff; touch-action: none; overflow: hidden; }
+  .cell .num { position: absolute; top: 2px; left: 4px; font-size: .72rem; color: #9A8B76; pointer-events: none; z-index: 2; }
+  .cell canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cell .word { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-weight: 900; font-size: clamp(.8rem, 1.6vw, 1.3rem); pointer-events: none; z-index: 2; }
+  .cell.sel { outline: 3.5px solid #9A3F22; outline-offset: -3.5px; z-index: 3; }
+  .cell.red { background: #FDEDEC; } .cell.blue { background: #EBF5FB; }
+  .cell.red .word { color: #C0392B; } .cell.blue .word { color: #2471A3; }
+  .cell.bad { background: repeating-linear-gradient(45deg,#F2F2F2 0 8px,#E2E2E2 8px 16px); }
+  .cell.bad .word { color: #666; text-decoration: line-through; }
+  .cell.start { background: #FEF9E7; } .cell.start .word { color: #7D6608; }
+  .popup-mask { position: fixed; inset: 0; background: rgba(43,29,26,.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .popup { background: #F8F4EC; border: 2px solid #2B1D1A; padding: 2.2rem 3rem; text-align: center; max-width: 90vw; }
+  .popup .big { font-family: "Noto Serif TC","Noto Serif SC",serif; font-size: 2.6rem; font-weight: 900; margin: .4rem 0; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
   footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1.2rem 16px 1.4rem; }
 </style>
 </head>
@@ -127,7 +183,7 @@
 
   <!-- 封面 -->
   <section id="cover" class="cover">
-    <h1><span class="b">Bingo</span><span data-i18n="appTitleRest">詞語卡生成器</span></h1>
+    <h1 data-i18n="appTitle">詞語遊戲</h1>
     <p class="sub" data-i18n="appSub">輸入生詞，馬上做出尋寶單和 BINGO 卡</p>
     <div class="script-pick">
       <div class="lbl" data-i18n="chooseScript">請先選擇簡體或繁體</div>
@@ -146,6 +202,10 @@
         <div class="icon">🎯</div>
         <h2 data-i18n="bingoTitle">BINGO卡</h2>
         <p data-i18n="bingoDesc">一次產生多張排列不同的賓果卡</p>
+      </button>
+      <button type="button" class="module" data-go="chain">
+        <h2 data-i18n="chainTitle">詞語接龍</h2>
+        <p data-i18n="chainDesc">紅藍兩組，在格子上寫字接龍</p>
       </button>
     </div>
   </section>
@@ -273,8 +333,55 @@
     </div>
   </section>
 
+  <!-- 詞語接龍 -->
+  <section id="chain" class="tool hidden">
+    <div class="topbar">
+      <button type="button" class="btn ghost" data-back data-i18n="back">← 返回</button>
+      <h2 data-i18n="chainTitle">詞語接龍</h2>
+      <div class="seg small" data-script-seg>
+        <button type="button" data-script="tw">繁體</button>
+        <button type="button" data-script="cn">简体</button>
+      </div>
+    </div>
+    <div class="chain-wrap">
+      <div class="chain-side">
+        <h3 data-i18n="chainGrid">格子數</h3>
+        <div class="row">
+          <label class="field"><span data-i18n="chainCols">橫（格）</span><input type="number" id="chain-cols" min="3" max="12" value="7"></label>
+          <label class="field"><span data-i18n="chainRows">直（格）</span><input type="number" id="chain-rows" min="3" max="12" value="7"></label>
+        </div>
+        <h3 data-i18n="chainStart">起始詞（可不填）</h3>
+        <input type="text" id="chain-start" data-i18n-ph="chainStartPh">
+        <h3 data-i18n="chainWords">本課生詞（可不填）</h3>
+        <textarea id="chain-wordlist" data-i18n-ph="chainWordsPh"></textarea>
+        <p class="hint" data-i18n="chainWordsHint">填了就照這份檢查；不在裡面的詞會提醒，教師可按通過</p>
+        <button type="button" class="btn" id="chain-new" style="width:100%;margin-top:.6rem" data-i18n="chainNew">重新開始</button>
+        <h3 data-i18n="chainTurn">現在輪到</h3>
+        <div class="team-row">
+          <button type="button" class="team-btn red on" id="team-red" data-i18n="redTeam">紅隊</button>
+          <button type="button" class="team-btn blue" id="team-blue" data-i18n="blueTeam">藍隊</button>
+        </div>
+        <div class="score-line"><span class="r"><span data-i18n="redTeam">紅隊</span> <span id="score-red">0</span></span><span class="b"><span data-i18n="blueTeam">藍隊</span> <span id="score-blue">0</span></span></div>
+        <h3 data-i18n="chainThisWord">這一格寫的詞</h3>
+        <input type="text" id="chain-word" data-i18n-ph="chainWordPh">
+        <div class="actions">
+          <button type="button" class="btn primary" id="chain-confirm" data-i18n="chainConfirm">確認這一格</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="chain-clear" data-i18n="chainClear">清除這一格</button>
+          <button type="button" class="btn hidden" id="chain-override" data-i18n="chainOverride">教師通過</button>
+        </div>
+        <div class="chain-msg" id="chain-msg"></div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="chain-score" data-i18n="chainScore">統計分數</button>
+        </div>
+      </div>
+      <div class="chain-board" id="chain-board"></div>
+    </div>
+  </section>
+
 </main>
-<footer>Shelleytaiwan製作 2026請勿商用</footer>
+<footer data-i18n="footer">Shelleytaiwan 製作 · 2027 · 請勿商用</footer>
 
 <script>
 (() => {
@@ -283,7 +390,18 @@
 /* ================= 文字（繁／简） ================= */
 const I18N = {
   tw: {
-    appTitleRest: '詞語卡生成器', appSub: '輸入生詞，馬上做出尋寶單和 BINGO 卡', chooseScript: '請先選擇簡體或繁體',
+    appTitle: '詞語遊戲', appSub: '輸入生詞，馬上做出尋寶單和 BINGO 卡', chooseScript: '請先選擇簡體或繁體', footer: 'Shelleytaiwan 製作 · 2027 · 請勿商用',
+    chainTitle: '詞語接龍', chainDesc: '紅藍兩組，在格子上寫字接龍', chainGrid: '格子數', chainCols: '橫（格）', chainRows: '直（格）',
+    chainStart: '起始詞（可不填）', chainStartPh: '例如：學', chainWords: '本課生詞（可不填）', chainWordsPh: '教學 學生 生活……',
+    chainWordsHint: '填了就照這份檢查；不在裡面的詞會提醒，教師可按通過', chainNew: '重新開始', chainTurn: '現在輪到',
+    redTeam: '紅隊', blueTeam: '藍隊', chainThisWord: '這一格寫的詞', chainWordPh: '寫好後在這裡打出來',
+    chainConfirm: '確認這一格', chainClear: '清除這一格', chainOverride: '教師通過', chainScore: '統計分數',
+    chainPick: '點一格，用筆在格子上寫詞，再把詞打在左邊確認。上下左右斜都可以接。',
+    chainDup: '「{w}」已經用過了，重複不計分。', chainNotAdj: '要接在上一格的旁邊（上下左右斜都可以）。',
+    chainNotChain: '要接「{c}」開頭的詞。', chainTypo: '「{w}」好像寫錯了（{hint}），不計分。',
+    chainNotInList: '「{w}」不在本課生詞裡，教師確認沒錯就按「教師通過」。',
+    chainGood: '「{w}」接上了！換{team}。', chainNeedWord: '先在左邊打出這一格寫的詞。', chainNeedCell: '先點一格。',
+    chainWin: '恭喜{team}！', chainTie: '平手！兩隊都很棒！', chainFinal: '紅隊 {r} 分 · 藍隊 {b} 分', chainClose: '關閉',
     huntTitle: '生詞尋寶', huntDesc: '把生詞藏進格子裡，讓學生圈出來',
     bingoTitle: 'BINGO卡', bingoDesc: '一次產生多張排列不同的賓果卡',
     back: '← 返回', inputType: '輸入方式', modeWord: '詞語', modePinyin: '拼音', modeImage: '圖片',
@@ -308,7 +426,18 @@ const I18N = {
     huntFile: '生詞尋寶', bingoFile: 'BINGO卡'
   },
   cn: {
-    appTitleRest: '词语卡生成器', appSub: '输入生词，马上做出寻宝单和 BINGO 卡', chooseScript: '请先选择简体或繁体',
+    appTitle: '词语游戏', appSub: '输入生词，马上做出寻宝单和 BINGO 卡', chooseScript: '请先选择简体或繁体', footer: 'Shelleytaiwan 制作 · 2027 · 请勿商用',
+    chainTitle: '词语接龙', chainDesc: '红蓝两组，在格子上写字接龙', chainGrid: '格子数', chainCols: '横（格）', chainRows: '直（格）',
+    chainStart: '起始词（可不填）', chainStartPh: '例如：学', chainWords: '本课生词（可不填）', chainWordsPh: '教学 学生 生活……',
+    chainWordsHint: '填了就照这份检查；不在里面的词会提醒，教师可按通过', chainNew: '重新开始', chainTurn: '现在轮到',
+    redTeam: '红队', blueTeam: '蓝队', chainThisWord: '这一格写的词', chainWordPh: '写好后在这里打出来',
+    chainConfirm: '确认这一格', chainClear: '清除这一格', chainOverride: '教师通过', chainScore: '统计分数',
+    chainPick: '点一格，用笔在格子上写词，再把词打在左边确认。上下左右斜都可以接。',
+    chainDup: '“{w}”已经用过了，重复不计分。', chainNotAdj: '要接在上一格的旁边（上下左右斜都可以）。',
+    chainNotChain: '要接“{c}”开头的词。', chainTypo: '“{w}”好像写错了（{hint}），不计分。',
+    chainNotInList: '“{w}”不在本课生词里，教师确认没错就按“教师通过”。',
+    chainGood: '“{w}”接上了！换{team}。', chainNeedWord: '先在左边打出这一格写的词。', chainNeedCell: '先点一格。',
+    chainWin: '恭喜{team}！', chainTie: '平手！两队都很棒！', chainFinal: '红队 {r} 分 · 蓝队 {b} 分', chainClose: '关闭',
     huntTitle: '生词寻宝', huntDesc: '把生词藏进格子里，让学生圈出来',
     bingoTitle: 'BINGO卡', bingoDesc: '一次产生多张排列不同的宾果卡',
     back: '← 返回', inputType: '输入方式', modeWord: '词语', modePinyin: '拼音', modeImage: '图片',
@@ -766,10 +895,13 @@ function show(view) {
   state.view = view;
   document.getElementById('cover').classList.toggle('hidden', view !== 'cover');
   for (const name in mods) mods[name].root.classList.toggle('hidden', view !== name);
+  document.getElementById('chain').classList.toggle('hidden', view !== 'chain');
+  document.body.classList.toggle('chain-mode', view === 'chain');
   window.scrollTo(0, 0);
-  if (view !== 'cover') scheduleRender(view, 0);
+  if (view === 'chain') chainResize();
+  else if (view !== 'cover') scheduleRender(view, 0);
 }
-function route() { const h = location.hash.replace('#', ''); show(mods[h] ? h : 'cover'); }
+function route() { const h = location.hash.replace('#', ''); show(mods[h] || h === 'chain' ? h : 'cover'); }
 
 function fillSelect(sel, from, to, def, withAuto) {
   sel.innerHTML = (withAuto ? `<option value="0">${t('auto')}</option>` : '') +
@@ -955,6 +1087,201 @@ async function downloadPdf(name) {
   }
 }
 
+/* ================= 詞語接龍 =================
+   手寫格子（canvas）＋左邊打字確認詞語。純前端沒有可靠的手寫辨識，
+   所以「寫了什麼詞」由學生/教師在左邊打出來，程式負責查：
+   重複、接龍首尾、相鄰位置、常見錯字、本課生詞表。筆畫小錯不判。 */
+const chain = { cols: 7, rows: 7, cells: [], sel: -1, team: 'red', last: -1, pending: null };
+const TYPO = { '遊泳':'游泳的「游」','遊水':'游泳的「游」','學效':'學校的「校」','學聲':'學生的「生」','教雪':'教學的「學」','生話':'生活的「活」','朋有':'朋友的「友」','老事':'老師的「師」','同雪':'同學的「學」','謝謝你':'','再見了':'' };
+const $c = id => document.getElementById(id);
+function chainMsg(msg, cls) { const m = $c('chain-msg'); m.textContent = msg; m.className = 'chain-msg' + (cls ? ' ' + cls : ''); }
+function chainScores() {
+  let r = 0, b = 0;
+  chain.cells.forEach(c => { if (c.state === 'ok') { if (c.team === 'red') r++; else b++; } });
+  $c('score-red').textContent = r; $c('score-blue').textContent = b;
+  return { r, b };
+}
+function chainTeamUI() {
+  $c('team-red').classList.toggle('on', chain.team === 'red');
+  $c('team-blue').classList.toggle('on', chain.team === 'blue');
+}
+function chainBuild() {
+  chain.cols = Math.min(12, Math.max(3, parseInt($c('chain-cols').value) || 7));
+  chain.rows = Math.min(12, Math.max(3, parseInt($c('chain-rows').value) || 7));
+  $c('chain-cols').value = chain.cols; $c('chain-rows').value = chain.rows;
+  chain.cells = []; chain.sel = -1; chain.last = -1; chain.pending = null;
+  const board = $c('chain-board');
+  board.innerHTML = '';
+  board.style.gridTemplateColumns = `repeat(${chain.cols}, 1fr)`;
+  board.style.gridTemplateRows = `repeat(${chain.rows}, 1fr)`;
+  for (let i = 0; i < chain.cols * chain.rows; i++) {
+    const d = document.createElement('div');
+    d.className = 'cell'; d.dataset.i = i;
+    d.innerHTML = `<span class="num">${i + 1}</span><canvas></canvas><span class="word"></span>`;
+    board.appendChild(d);
+    chain.cells.push({ el: d, cv: d.querySelector('canvas'), wordEl: d.querySelector('.word'), word: '', team: '', state: '' });
+    chainDrawSetup(i);
+  }
+  const start = convertText($c('chain-start').value.trim());
+  if (start) {
+    const mid = Math.floor(chain.rows / 2) * chain.cols + Math.floor(chain.cols / 2);
+    const c = chain.cells[mid];
+    c.word = start; c.state = 'start'; c.wordEl.textContent = start; c.el.classList.add('start');
+    chain.last = mid;
+  }
+  $c('chain-word').value = '';
+  $c('chain-override').classList.add('hidden');
+  chainScores(); chainTeamUI(); chainMsg(t('chainPick'));
+  requestAnimationFrame(chainResize);
+}
+function chainResize() {
+  chain.cells.forEach(c => {
+    const r = c.el.getBoundingClientRect();
+    if (!r.width) return;
+    const old = c.cv.width ? c.cv.toDataURL() : null;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.cv.width = Math.round(r.width * dpr); c.cv.height = Math.round(r.height * dpr);
+    if (old && c.drawn) { const img = new Image(); img.onload = () => c.cv.getContext('2d').drawImage(img, 0, 0, c.cv.width, c.cv.height); img.src = old; }
+  });
+}
+function chainSelect(i) {
+  chain.sel = i;
+  chain.cells.forEach((c, j) => c.el.classList.toggle('sel', j === i));
+  const c = chain.cells[i];
+  if (!c.state) { c.el.classList.remove('red', 'blue'); c.el.classList.add(chain.team); }
+}
+function chainDrawSetup(i) {
+  const c = chain.cells[i];
+  let drawing = false, lx = 0, ly = 0;
+  const pos = e => { const r = c.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.cv.width, (e.clientY - r.top) / r.height * c.cv.height]; };
+  c.el.addEventListener('pointerdown', e => {
+    e.preventDefault(); chainSelect(i);
+    if (c.state === 'ok' || c.state === 'start') return;
+    drawing = true; c.drawn = true; [lx, ly] = pos(e);
+    try { c.el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  c.el.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const [x, y] = pos(e), ctx = c.cv.getContext('2d');
+    ctx.strokeStyle = chain.team === 'red' ? '#922B21' : '#1A5276';
+    ctx.lineWidth = Math.max(2.5, c.cv.width / 55); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke();
+    lx = x; ly = y;
+  });
+  const end = () => { drawing = false; };
+  c.el.addEventListener('pointerup', end); c.el.addEventListener('pointercancel', end);
+}
+function chainAdjacent(a, b) {
+  const ax = a % chain.cols, ay = Math.floor(a / chain.cols), bx = b % chain.cols, by = Math.floor(b / chain.cols);
+  return Math.abs(ax - bx) <= 1 && Math.abs(ay - by) <= 1 && a !== b;
+}
+function chainAccept(word) {
+  const c = chain.cells[chain.sel];
+  c.word = word; c.team = chain.team; c.state = 'ok';
+  c.wordEl.textContent = word;
+  c.el.classList.remove('bad'); c.el.classList.add(chain.team);
+  chain.last = chain.sel; chain.pending = null;
+  $c('chain-override').classList.add('hidden');
+  $c('chain-word').value = '';
+  chain.team = chain.team === 'red' ? 'blue' : 'red';
+  chainScores(); chainTeamUI();
+  chainMsg(t('chainGood', { w: word, team: t(chain.team === 'red' ? 'redTeam' : 'blueTeam') }), 'ok');
+}
+function chainReject(msg) {
+  const c = chain.cells[chain.sel];
+  if (c && !c.state) { c.state = 'bad'; c.el.classList.remove('red', 'blue'); c.el.classList.add('bad'); }
+  chainMsg(msg, 'err');
+}
+function chainConfirm() {
+  if (chain.sel < 0) return chainMsg(t('chainNeedCell'), 'err');
+  const c = chain.cells[chain.sel];
+  if (c.state === 'ok' || c.state === 'start') return chainMsg(t('chainPick'), 'err');
+  const word = convertText($c('chain-word').value.trim());
+  if (!word) return chainMsg(t('chainNeedWord'), 'err');
+  const used = chain.cells.filter(x => x.word).map(x => x.word);
+  if (used.includes(word)) return chainReject(t('chainDup', { w: word }));
+  if (TYPO[word]) return chainReject(t('chainTypo', { w: word, hint: TYPO[word] }));
+  if (chain.last >= 0) {
+    if (!chainAdjacent(chain.last, chain.sel)) return chainMsg(t('chainNotAdj'), 'err');
+    const prev = chain.cells[chain.last].word;
+    const need = Array.from(prev).pop();
+    if (Array.from(word)[0] !== need) return chainMsg(t('chainNotChain', { c: need }), 'err');
+  }
+  const list = splitWords($c('chain-wordlist').value).map(w => convertText(w));
+  if (list.length && !list.includes(word)) {
+    chain.pending = word;
+    $c('chain-override').classList.remove('hidden');
+    return chainMsg(t('chainNotInList', { w: word }), 'err');
+  }
+  chainAccept(word);
+}
+function applause() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = new AC(), t0 = ctx.currentTime;
+    for (let k = 0; k < 26; k++) {
+      const start = t0 + Math.random() * 2.2, dur = 0.07 + Math.random() * 0.05;
+      const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 900; f.Q.value = 1.2;
+      const g = ctx.createGain(); g.gain.value = 0.5;
+      src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(start);
+    }
+  } catch (e) {}
+}
+function confetti() {
+  let cv = $c('confetti');
+  if (!cv) { cv = document.createElement('canvas'); cv.id = 'confetti'; document.body.appendChild(cv); }
+  cv.width = innerWidth; cv.height = innerHeight;
+  const ctx = cv.getContext('2d'), colors = ['#C0392B', '#2471A3', '#F39C12', '#229954', '#8E44AD'];
+  const ps = Array.from({ length: 220 }, () => ({
+    x: innerWidth / 2 + (Math.random() - .5) * innerWidth * .5, y: innerHeight + 10,
+    vx: (Math.random() - .5) * 9, vy: -(11 + Math.random() * 9), s: 5 + Math.random() * 7,
+    c: colors[Math.floor(Math.random() * colors.length)], r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3
+  }));
+  const t0 = performance.now();
+  (function tick(now) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .32; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); ctx.restore(); });
+    if (now - t0 < 3400) requestAnimationFrame(tick); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })(t0);
+}
+function chainScorePopup() {
+  const { r, b } = chainScores();
+  const mask = document.createElement('div'); mask.className = 'popup-mask';
+  const win = r === b ? t('chainTie') : t('chainWin', { team: t(r > b ? 'redTeam' : 'blueTeam') });
+  mask.innerHTML = `<div class="popup"><div class="big">${win}</div><div>${t('chainFinal', { r, b })}</div><div class="actions"><button type="button" class="btn primary">${t('chainClose')}</button></div></div>`;
+  document.body.appendChild(mask);
+  mask.querySelector('button').onclick = () => mask.remove();
+  mask.onclick = e => { if (e.target === mask) mask.remove(); };
+  confetti(); applause();
+}
+$c('chain-new').addEventListener('click', chainBuild);
+['chain-cols', 'chain-rows', 'chain-start'].forEach(id => $c(id).addEventListener('change', chainBuild));
+$c('team-red').addEventListener('click', () => { chain.team = 'red'; chainTeamUI(); if (chain.sel >= 0) chainSelect(chain.sel); });
+$c('team-blue').addEventListener('click', () => { chain.team = 'blue'; chainTeamUI(); if (chain.sel >= 0) chainSelect(chain.sel); });
+$c('chain-confirm').addEventListener('click', chainConfirm);
+$c('chain-word').addEventListener('keydown', e => { if (e.key === 'Enter') chainConfirm(); });
+$c('chain-override').addEventListener('click', () => { if (chain.pending) chainAccept(chain.pending); });
+$c('chain-clear').addEventListener('click', () => {
+  if (chain.sel < 0) return;
+  const c = chain.cells[chain.sel];
+  if (c.state === 'start') return;
+  const wasLast = chain.last === chain.sel;
+  c.word = ''; c.team = ''; c.state = ''; c.drawn = false; c.wordEl.textContent = '';
+  c.el.classList.remove('red', 'blue', 'bad');
+  c.cv.getContext('2d').clearRect(0, 0, c.cv.width, c.cv.height);
+  if (wasLast) { chain.last = -1; chain.cells.forEach((x, j) => { if (x.state === 'ok' || x.state === 'start') chain.last = j; }); }
+  chainScores(); chainSelect(chain.sel); chainMsg(t('chainPick'));
+});
+$c('chain-score').addEventListener('click', chainScorePopup);
+window.addEventListener('resize', () => { if (state.view === 'chain') chainResize(); });
+chainBuild();
+
+
 /* ================= 啟動 ================= */
 setupModule('hunt'); setupModule('bingo');
 applyI18n();
@@ -962,8 +1289,8 @@ document.querySelectorAll('[data-script]').forEach(b => b.addEventListener('clic
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { location.hash = ''; }));
 window.addEventListener('hashchange', route);
-window.addEventListener('load', () => { if (state.view !== 'cover') { state[state.view].sig = ''; scheduleRender(state.view, 0); } });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (state.view !== 'cover') scheduleRender(state.view, 0, true); });
+window.addEventListener('load', () => { if (mods[state.view]) { state[state.view].sig = ''; scheduleRender(state.view, 0); } });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (mods[state.view]) scheduleRender(state.view, 0, true); });
 route();
 })();
 </script>

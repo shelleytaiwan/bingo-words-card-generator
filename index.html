@@ -147,30 +147,44 @@
   body.chain-mode .topbar h2 { font-size: 1.4rem; }
   .chain-wrap { display: grid; grid-template-columns: 250px minmax(0,1fr); gap: 1rem; height: calc(100dvh - 5.4rem); min-height: 480px; }
   @media (max-width: 700px) { .chain-wrap { grid-template-columns: 1fr; height: auto; } .chain-board { height: 92vw; } }
-  .chain-side { background: #F8F4EC; border: 1.5px solid #C9BBA6; padding: .9rem; overflow-y: auto; }
-  .chain-side h3 { margin: .9rem 0 .4rem; font-size: 1rem; }
+  .chain-side { background: #F8F4EC; border: 1.5px solid #C9BBA6; padding: .8rem; overflow-y: auto; font-size: 15px; }
+  .chain-side h3 { margin: .65em 0 .3em; font-size: 1em; }
+  .chain-side .field span, .chain-side .hint { font-size: .85em; }
+  .chain-side .actions .btn { font-size: 1.05em; }
+  .chain-side .actions { margin-top: .65rem; }
+  .chain-side .row { flex-wrap: nowrap; gap: .5rem; }
+  .chain-side .field { min-width: 0; }
   .chain-side h3:first-child { margin-top: 0; }
   .chain-side textarea { min-height: 4.5em; }
   .team-row { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-  .team-btn { border: 2px solid #C9BBA6; background: #fff; padding: .55em 0; font-weight: 900; font-size: 1.05rem; }
+  .team-btn { border: 2px solid #C9BBA6; background: #fff; padding: .55em 0; font-weight: 900; font-size: 1.05em; }
   .team-btn.red.on { background: #C0392B; border-color: #C0392B; color: #fff; }
   .team-btn.blue.on { background: #2471A3; border-color: #2471A3; color: #fff; }
-  .score-line { display: flex; justify-content: space-between; font-weight: 900; font-size: 1.1rem; margin-top: .5rem; }
+  .score-line { display: flex; justify-content: space-between; font-weight: 900; font-size: 1.1em; margin-top: .5em; }
   .score-line .r { color: #C0392B; } .score-line .b { color: #2471A3; }
-  .chain-msg { min-height: 2.6em; margin-top: .6rem; padding: .5em .6em; background: #fff; border: 1.5px solid #C9BBA6; font-size: .95rem; }
+  .chain-msg { min-height: 2.2em; margin-top: .6rem; padding: .5em .6em; background: #fff; border: 1.5px solid #C9BBA6; font-size: .95em; }
   .chain-msg.err { background: #FDEDEC; border-color: #C0392B; color: #922B21; font-weight: 700; }
   .chain-msg.ok { background: #EAFAF1; border-color: #229954; color: #145A32; font-weight: 700; }
   .chain-board { display: grid; gap: 0; border: 2.5px solid #2B1D1A; background: #fff; height: 100%; }
-  .cell { position: relative; border: .5px solid #B8A88F; background: #fff; touch-action: none; overflow: hidden; }
+  .cell { position: relative; border: .5px solid #B8A88F; background: #fff; overflow: hidden; }
   .cell .num { position: absolute; top: 2px; left: 4px; font-size: .72rem; color: #9A8B76; pointer-events: none; z-index: 2; }
-  .cell canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .cell .word { position: absolute; left: 0; right: 0; bottom: 1px; text-align: center; font-weight: 900; font-size: clamp(.8rem, 1.6vw, 1.3rem); pointer-events: none; z-index: 2; }
+  .cell .tbadge { position: absolute; top: 1px; right: 3px; font-size: .85rem; font-weight: 900; color: #C0392B; pointer-events: none; z-index: 2; }
+  .cell input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent;
+    text-align: center; font-weight: 900; font-size: clamp(1rem, 2.6vw, 2rem); padding: 0 .1em; color: #2B1D1A; }
+  .cell input:focus { outline: none; border-color: transparent; }
+  .cell input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+  .cell.locked-out input { opacity: .4; }
   .cell.sel { outline: 3.5px solid #9A3F22; outline-offset: -3.5px; z-index: 3; }
   .cell.red { background: #FDEDEC; } .cell.blue { background: #EBF5FB; }
-  .cell.red .word { color: #C0392B; } .cell.blue .word { color: #2471A3; }
+  .cell.red input { color: #C0392B; } .cell.blue input { color: #2471A3; }
   .cell.bad { background: repeating-linear-gradient(45deg,#F2F2F2 0 8px,#E2E2E2 8px 16px); }
-  .cell.bad .word { color: #666; text-decoration: line-through; }
-  .cell.start { background: #FEF9E7; } .cell.start .word { color: #7D6608; }
+  .cell.bad input { color: #666; text-decoration: line-through; }
+  .cell.start { background: #FEF9E7; } .cell.start input { color: #7D6608; }
+  .chain-timer { display: flex; align-items: center; justify-content: space-between; margin-top: .7em;
+    background: #fff; border: 1.5px solid #C9BBA6; padding: .3em .7em; font-weight: 700; }
+  .chain-timer strong { font-size: 1.9em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .chain-timer.counting { border-color: #C0392B; }
+  .chain-timer.counting strong { color: #C0392B; }
   .popup-mask { position: fixed; inset: 0; background: rgba(43,29,26,.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
   .popup { background: #F8F4EC; border: 2px solid #2B1D1A; padding: 2.2rem 3rem; text-align: center; max-width: 90vw; }
   .popup .big { font-family: "Noto Serif TC","Noto Serif SC",serif; font-size: 2.6rem; font-weight: 900; margin: .4rem 0; }
@@ -205,7 +219,7 @@
       </button>
       <button type="button" class="module" data-go="chain">
         <h2 data-i18n="chainTitle">詞語接龍</h2>
-        <p data-i18n="chainDesc">紅藍兩組，在格子上寫字接龍</p>
+        <p data-i18n="chainDesc">紅藍兩組，在格子裡打字接龍</p>
       </button>
     </div>
   </section>
@@ -350,11 +364,11 @@
           <label class="field"><span data-i18n="chainCols">橫（格）</span><input type="number" id="chain-cols" min="3" max="12" value="7"></label>
           <label class="field"><span data-i18n="chainRows">直（格）</span><input type="number" id="chain-rows" min="3" max="12" value="7"></label>
         </div>
-        <h3 data-i18n="chainStart">起始詞（可不填）</h3>
-        <input type="text" id="chain-start" data-i18n-ph="chainStartPh">
-        <h3 data-i18n="chainWords">本課生詞（可不填）</h3>
-        <textarea id="chain-wordlist" data-i18n-ph="chainWordsPh"></textarea>
-        <p class="hint" data-i18n="chainWordsHint">填了就照這份檢查；不在裡面的詞會提醒，教師可按通過</p>
+        <div class="row" style="margin-top:.7rem">
+          <label class="field"><span data-i18n="chainStart">起始詞（可不填）</span><input type="text" id="chain-start" data-i18n-ph="chainStartPh"></label>
+          <label class="field"><span data-i18n="chainLimit">每格限時（秒）</span><input type="number" id="chain-limit" min="0" max="120" step="1" value="10"></label>
+        </div>
+        <p class="hint" data-i18n="chainLimitHint">從開始打字算起，超時嗶聲不計分、換隊。填 0 不限時。</p>
         <button type="button" class="btn" id="chain-new" style="width:100%;margin-top:.6rem" data-i18n="chainNew">重新開始</button>
         <h3 data-i18n="chainTurn">現在輪到</h3>
         <div class="team-row">
@@ -362,14 +376,9 @@
           <button type="button" class="team-btn blue" id="team-blue" data-i18n="blueTeam">藍隊</button>
         </div>
         <div class="score-line"><span class="r"><span data-i18n="redTeam">紅隊</span> <span id="score-red">0</span></span><span class="b"><span data-i18n="blueTeam">藍隊</span> <span id="score-blue">0</span></span></div>
-        <h3 data-i18n="chainThisWord">這一格寫的詞</h3>
-        <input type="text" id="chain-word" data-i18n-ph="chainWordPh">
-        <div class="actions">
-          <button type="button" class="btn primary" id="chain-confirm" data-i18n="chainConfirm">確認這一格</button>
-        </div>
+        <div class="chain-timer" id="chain-timer"><span data-i18n="chainTimer">限時倒數</span><strong id="chain-timer-num">10</strong></div>
         <div class="actions">
           <button type="button" class="btn" id="chain-clear" data-i18n="chainClear">清除這一格</button>
-          <button type="button" class="btn hidden" id="chain-override" data-i18n="chainOverride">教師通過</button>
         </div>
         <div class="chain-msg" id="chain-msg"></div>
         <div class="actions">
@@ -391,16 +400,17 @@
 const I18N = {
   tw: {
     appTitle: '詞語遊戲', appSub: '輸入生詞，馬上做出尋寶單和 BINGO 卡', chooseScript: '請先選擇簡體或繁體', footer: 'Shelleytaiwan 製作 · 2027 · 請勿商用',
-    chainTitle: '詞語接龍', chainDesc: '紅藍兩組，在格子上寫字接龍', chainGrid: '格子數', chainCols: '橫（格）', chainRows: '直（格）',
-    chainStart: '起始詞（可不填）', chainStartPh: '例如：學', chainWords: '本課生詞（可不填）', chainWordsPh: '教學 學生 生活……',
-    chainWordsHint: '填了就照這份檢查；不在裡面的詞會提醒，教師可按通過', chainNew: '重新開始', chainTurn: '現在輪到',
-    redTeam: '紅隊', blueTeam: '藍隊', chainThisWord: '這一格寫的詞', chainWordPh: '寫好後在這裡打出來',
-    chainConfirm: '確認這一格', chainClear: '清除這一格', chainOverride: '教師通過', chainScore: '統計分數',
-    chainPick: '點一格，用筆在格子上寫詞，再把詞打在左邊確認。上下左右斜都可以接。',
-    chainDup: '「{w}」已經用過了，重複不計分。', chainNotAdj: '要接在上一格的旁邊（上下左右斜都可以）。',
-    chainNotChain: '要接「{c}」開頭的詞。', chainTypo: '「{w}」好像寫錯了（{hint}），不計分。',
-    chainNotInList: '「{w}」不在本課生詞裡，教師確認沒錯就按「教師通過」。',
-    chainGood: '「{w}」接上了！換{team}。', chainNeedWord: '先在左邊打出這一格寫的詞。', chainNeedCell: '先點一格。',
+    chainTitle: '詞語接龍', chainDesc: '紅藍兩組，在格子裡打字接龍', chainGrid: '格子數', chainCols: '橫（格）', chainRows: '直（格）',
+    chainStart: '起始詞（可不填）', chainStartPh: '例如：學',
+    chainLimit: '每格限時（秒）', chainLimitHint: '從開始打字算起，超時嗶聲不計分、換隊。填 0 不限時。',
+    chainNew: '重新開始', chainTurn: '現在輪到',
+    redTeam: '紅隊', blueTeam: '藍隊', chainTimer: '限時倒數',
+    chainClear: '清除這一格', chainScore: '統計分數',
+    chainPick: '點一格，直接在格子裡打字，按 Enter 送出。上下左右斜都可以接，開始打字就開始倒數。',
+    chainDup: '「{w}」已經用過了，重複不計分。', chainNotAdj: '要接在上一格的旁邊（上下左右斜都可以），這一格不計分。',
+    chainNotChain: '要接「{c}」開頭的詞，這一格不計分。', chainTypo: '「{w}」好像寫錯了（{hint}），不計分。',
+    chainTimeout: '時間到！這一格不計分。', chainNextTeam: '換{team}。',
+    chainGood: '「{w}」接上了！換{team}。', chainNeedWord: '先在格子裡打詞，再按 Enter。', chainNeedCell: '先點一格。',
     chainWin: '恭喜{team}！', chainTie: '平手！兩隊都很棒！', chainFinal: '紅隊 {r} 分 · 藍隊 {b} 分', chainClose: '關閉',
     huntTitle: '生詞尋寶', huntDesc: '把生詞藏進格子裡，讓學生圈出來',
     bingoTitle: 'BINGO卡', bingoDesc: '一次產生多張排列不同的賓果卡',
@@ -427,16 +437,17 @@ const I18N = {
   },
   cn: {
     appTitle: '词语游戏', appSub: '输入生词，马上做出寻宝单和 BINGO 卡', chooseScript: '请先选择简体或繁体', footer: 'Shelleytaiwan 制作 · 2027 · 请勿商用',
-    chainTitle: '词语接龙', chainDesc: '红蓝两组，在格子上写字接龙', chainGrid: '格子数', chainCols: '横（格）', chainRows: '直（格）',
-    chainStart: '起始词（可不填）', chainStartPh: '例如：学', chainWords: '本课生词（可不填）', chainWordsPh: '教学 学生 生活……',
-    chainWordsHint: '填了就照这份检查；不在里面的词会提醒，教师可按通过', chainNew: '重新开始', chainTurn: '现在轮到',
-    redTeam: '红队', blueTeam: '蓝队', chainThisWord: '这一格写的词', chainWordPh: '写好后在这里打出来',
-    chainConfirm: '确认这一格', chainClear: '清除这一格', chainOverride: '教师通过', chainScore: '统计分数',
-    chainPick: '点一格，用笔在格子上写词，再把词打在左边确认。上下左右斜都可以接。',
-    chainDup: '“{w}”已经用过了，重复不计分。', chainNotAdj: '要接在上一格的旁边（上下左右斜都可以）。',
-    chainNotChain: '要接“{c}”开头的词。', chainTypo: '“{w}”好像写错了（{hint}），不计分。',
-    chainNotInList: '“{w}”不在本课生词里，教师确认没错就按“教师通过”。',
-    chainGood: '“{w}”接上了！换{team}。', chainNeedWord: '先在左边打出这一格写的词。', chainNeedCell: '先点一格。',
+    chainTitle: '词语接龙', chainDesc: '红蓝两组，在格子里打字接龙', chainGrid: '格子数', chainCols: '横（格）', chainRows: '直（格）',
+    chainStart: '起始词（可不填）', chainStartPh: '例如：学',
+    chainLimit: '每格限时（秒）', chainLimitHint: '从开始打字算起，超时哔声不计分、换队。填 0 不限时。',
+    chainNew: '重新开始', chainTurn: '现在轮到',
+    redTeam: '红队', blueTeam: '蓝队', chainTimer: '限时倒数',
+    chainClear: '清除这一格', chainScore: '统计分数',
+    chainPick: '点一格，直接在格子里打字，按 Enter 送出。上下左右斜都可以接，开始打字就开始倒数。',
+    chainDup: '“{w}”已经用过了，重复不计分。', chainNotAdj: '要接在上一格的旁边（上下左右斜都可以），这一格不计分。',
+    chainNotChain: '要接“{c}”开头的词，这一格不计分。', chainTypo: '“{w}”好像写错了（{hint}），不计分。',
+    chainTimeout: '时间到！这一格不计分。', chainNextTeam: '换{team}。',
+    chainGood: '“{w}”接上了！换{team}。', chainNeedWord: '先在格子里打词，再按 Enter。', chainNeedCell: '先点一格。',
     chainWin: '恭喜{team}！', chainTie: '平手！两队都很棒！', chainFinal: '红队 {r} 分 · 蓝队 {b} 分', chainClose: '关闭',
     huntTitle: '生词寻宝', huntDesc: '把生词藏进格子里，让学生圈出来',
     bingoTitle: 'BINGO卡', bingoDesc: '一次产生多张排列不同的宾果卡',
@@ -1088,11 +1099,12 @@ async function downloadPdf(name) {
 }
 
 /* ================= 詞語接龍 =================
-   手寫格子（canvas）＋左邊打字確認詞語。純前端沒有可靠的手寫辨識，
-   所以「寫了什麼詞」由學生/教師在左邊打出來，程式負責查：
-   重複、接龍首尾、相鄰位置、常見錯字、本課生詞表。筆畫小錯不判。 */
-const chain = { cols: 7, rows: 7, cells: [], sel: -1, team: 'red', last: -1, pending: null };
-const TYPO = { '遊泳':'游泳的「游」','遊水':'游泳的「游」','學效':'學校的「校」','學聲':'學生的「生」','教雪':'教學的「學」','生話':'生活的「活」','朋有':'朋友的「友」','老事':'老師的「師」','同雪':'同學的「學」','謝謝你':'','再見了':'' };
+   格子直接打字、按 Enter 送出判定（選錯字就判錯、選對就對）。
+   每格限時：從學生在該格第一次輸入起算，超時嗶聲、不計分、換隊。
+   判定：重複詞、常見錯字、相鄰（上下左右斜）、首尾相接；
+   錯誤標記該格不計分並換隊。 */
+const chain = { cols: 7, rows: 7, cells: [], sel: -1, team: 'red', order: [], timer: null, audio: null };
+const TYPO = { '遊泳':'游泳的「游」','遊水':'游泳的「游」','游水':'游泳的「游」','學效':'學校的「校」','学效':'学校的「校」','學聲':'學生的「生」','学声':'学生的「生」','教雪':'教學的「學」','生話':'生活的「活」','生话':'生活的「活」','朋有':'朋友的「友」','老事':'老師的「師」','同雪':'同學的「學」' };
 const $c = id => document.getElementById(id);
 function chainMsg(msg, cls) { const m = $c('chain-msg'); m.textContent = msg; m.className = 'chain-msg' + (cls ? ' ' + cls : ''); }
 function chainScores() {
@@ -1105,11 +1117,91 @@ function chainTeamUI() {
   $c('team-red').classList.toggle('on', chain.team === 'red');
   $c('team-blue').classList.toggle('on', chain.team === 'blue');
 }
+function chainTeamName() { return t(chain.team === 'red' ? 'redTeam' : 'blueTeam'); }
+function chainSwitchTeam() { chain.team = chain.team === 'red' ? 'blue' : 'red'; chainTeamUI(); }
+function chainLimit() {
+  const v = parseFloat($c('chain-limit').value);
+  return isFinite(v) && v > 0 ? Math.min(120, v) : 0;
+}
+function chainTimerUI(sec) {
+  const box = $c('chain-timer'), num = $c('chain-timer-num');
+  if (sec == null) { num.textContent = chainLimit() || '—'; box.classList.remove('counting'); }
+  else { num.textContent = sec; box.classList.add('counting'); }
+  chain.cells.forEach((c, j) => {
+    const on = sec != null && chain.timer && chain.timer.i === j;
+    c.badge.textContent = on ? sec : '';
+    c.badge.classList.toggle('hidden', !on);
+  });
+}
+function chainLockOthers(activeI) {
+  chain.cells.forEach((c, j) => {
+    const lock = activeI >= 0 && j !== activeI && !c.state;
+    c.el.classList.toggle('locked-out', lock);
+    if (!c.state) c.input.disabled = lock;
+  });
+}
+function chainStopTimer() {
+  if (chain.timer) { clearInterval(chain.timer.iv); chain.timer = null; }
+  chainLockOthers(-1);
+  chainTimerUI(null);
+}
+function beepError() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    chain.audio = chain.audio || new AC();
+    const ctx = chain.audio;
+    if (ctx.state === 'suspended') ctx.resume();
+    [[220, 0, .16], [165, .2, .24]].forEach(([freq, off, dur]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + off;
+      o.type = 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.exponentialRampToValueAtTime(.18, t0 + .015);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .02);
+    });
+    if (navigator.vibrate) navigator.vibrate(200);
+  } catch (e) {}
+}
+function chainStartTimer(i) {
+  if (chain.timer || chain.cells[i].state) return;
+  const limit = chainLimit();
+  if (!limit) return;
+  chain.timer = { i, deadline: Date.now() + limit * 1000, iv: null };
+  chainLockOthers(i);
+  const tick = () => {
+    if (!chain.timer) return;
+    const remain = chain.timer.deadline - Date.now();
+    if (remain <= 0) { chainTimerUI(0); chainTimeout(i); return; }
+    chainTimerUI(Math.ceil(remain / 1000));
+  };
+  chain.timer.iv = setInterval(tick, 100);
+  tick();
+}
+function chainTimeout(i) {
+  const c = chain.cells[i];
+  chainStopTimer();
+  beepError();
+  c.team = chain.team; c.state = 'bad';
+  c.input.disabled = true;
+  c.el.classList.remove('red', 'blue', 'sel', 'locked-out'); c.el.classList.add('bad');
+  if (chain.sel === i) chain.sel = -1;
+  c.input.blur();
+  chainSwitchTeam(); chainScores();
+  chainMsg(t('chainTimeout') + t('chainNextTeam', { team: chainTeamName() }), 'err');
+}
+function chainFit(c) {
+  const w = c.el.getBoundingClientRect().width;
+  if (!w) return;
+  const len = Math.max(2, Array.from(c.input.value || '').length);
+  c.input.style.fontSize = Math.max(13, Math.min(38, (w - 10) / len, w * .52)) + 'px';
+}
+function chainResize() { chain.cells.forEach(chainFit); }
 function chainBuild() {
+  chainStopTimer();
   chain.cols = Math.min(12, Math.max(3, parseInt($c('chain-cols').value) || 7));
   chain.rows = Math.min(12, Math.max(3, parseInt($c('chain-rows').value) || 7));
   $c('chain-cols').value = chain.cols; $c('chain-rows').value = chain.rows;
-  chain.cells = []; chain.sel = -1; chain.last = -1; chain.pending = null;
+  chain.cells = []; chain.sel = -1; chain.order = []; chain.team = 'red';
   const board = $c('chain-board');
   board.innerHTML = '';
   board.style.gridTemplateColumns = `repeat(${chain.cols}, 1fr)`;
@@ -1117,103 +1209,95 @@ function chainBuild() {
   for (let i = 0; i < chain.cols * chain.rows; i++) {
     const d = document.createElement('div');
     d.className = 'cell'; d.dataset.i = i;
-    d.innerHTML = `<span class="num">${i + 1}</span><canvas></canvas><span class="word"></span>`;
+    d.innerHTML = `<span class="num">${i + 1}</span><span class="tbadge hidden"></span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="${i + 1}">`;
     board.appendChild(d);
-    chain.cells.push({ el: d, cv: d.querySelector('canvas'), wordEl: d.querySelector('.word'), word: '', team: '', state: '' });
-    chainDrawSetup(i);
+    chain.cells.push({ el: d, input: d.querySelector('input'), badge: d.querySelector('.tbadge'), word: '', team: '', state: '', composing: false });
+    chainSetup(i);
   }
   const start = convertText($c('chain-start').value.trim());
   if (start) {
     const mid = Math.floor(chain.rows / 2) * chain.cols + Math.floor(chain.cols / 2);
     const c = chain.cells[mid];
-    c.word = start; c.state = 'start'; c.wordEl.textContent = start; c.el.classList.add('start');
-    chain.last = mid;
+    c.word = start; c.state = 'start'; c.input.value = start; c.input.disabled = true;
+    c.el.classList.add('start');
+    chain.order = [mid];
   }
-  $c('chain-word').value = '';
-  $c('chain-override').classList.add('hidden');
-  chainScores(); chainTeamUI(); chainMsg(t('chainPick'));
+  chainScores(); chainTeamUI(); chainTimerUI(null); chainMsg(t('chainPick'));
   requestAnimationFrame(chainResize);
 }
-function chainResize() {
-  chain.cells.forEach(c => {
-    const r = c.el.getBoundingClientRect();
-    if (!r.width) return;
-    const old = c.cv.width ? c.cv.toDataURL() : null;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.cv.width = Math.round(r.width * dpr); c.cv.height = Math.round(r.height * dpr);
-    if (old && c.drawn) { const img = new Image(); img.onload = () => c.cv.getContext('2d').drawImage(img, 0, 0, c.cv.width, c.cv.height); img.src = old; }
-  });
-}
 function chainSelect(i) {
+  if (chain.timer && chain.timer.i !== i) return;
   chain.sel = i;
-  chain.cells.forEach((c, j) => c.el.classList.toggle('sel', j === i));
+  chain.cells.forEach((c, j) => {
+    c.el.classList.toggle('sel', j === i);
+    if (!c.state) c.el.classList.remove('red', 'blue');
+  });
   const c = chain.cells[i];
-  if (!c.state) { c.el.classList.remove('red', 'blue'); c.el.classList.add(chain.team); }
+  if (!c.state) c.el.classList.add(chain.team);
 }
-function chainDrawSetup(i) {
+function chainSetup(i) {
   const c = chain.cells[i];
-  let drawing = false, lx = 0, ly = 0;
-  const pos = e => { const r = c.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.cv.width, (e.clientY - r.top) / r.height * c.cv.height]; };
-  c.el.addEventListener('pointerdown', e => {
-    e.preventDefault(); chainSelect(i);
-    if (c.state === 'ok' || c.state === 'start') return;
-    drawing = true; c.drawn = true; [lx, ly] = pos(e);
-    try { c.el.setPointerCapture(e.pointerId); } catch (err) {}
+  c.input.addEventListener('focus', () => chainSelect(i));
+  c.input.addEventListener('click', () => chainSelect(i));
+  c.el.addEventListener('pointerdown', () => { if (!c.state && !(chain.timer && chain.timer.i !== i)) chainSelect(i); });
+  c.input.addEventListener('compositionstart', () => { c.composing = true; chainSelect(i); chainStartTimer(i); });
+  c.input.addEventListener('compositionend', () => { c.composing = false; });
+  c.input.addEventListener('input', () => {
+    if (c.state) return;
+    chainSelect(i);
+    if (c.input.value) chainStartTimer(i);
+    chainFit(c);
   });
-  c.el.addEventListener('pointermove', e => {
-    if (!drawing) return;
-    const [x, y] = pos(e), ctx = c.cv.getContext('2d');
-    ctx.strokeStyle = chain.team === 'red' ? '#922B21' : '#1A5276';
-    ctx.lineWidth = Math.max(2.5, c.cv.width / 55); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke();
-    lx = x; ly = y;
+  c.input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (c.composing || e.isComposing || e.keyCode === 229) return; // 輸入法選字中的 Enter 不送出
+    e.preventDefault();
+    chainSubmit(i);
   });
-  const end = () => { drawing = false; };
-  c.el.addEventListener('pointerup', end); c.el.addEventListener('pointercancel', end);
 }
 function chainAdjacent(a, b) {
   const ax = a % chain.cols, ay = Math.floor(a / chain.cols), bx = b % chain.cols, by = Math.floor(b / chain.cols);
   return Math.abs(ax - bx) <= 1 && Math.abs(ay - by) <= 1 && a !== b;
 }
-function chainAccept(word) {
-  const c = chain.cells[chain.sel];
+function chainAccept(i, word) {
+  const c = chain.cells[i];
+  chainStopTimer();
   c.word = word; c.team = chain.team; c.state = 'ok';
-  c.wordEl.textContent = word;
-  c.el.classList.remove('bad'); c.el.classList.add(chain.team);
-  chain.last = chain.sel; chain.pending = null;
-  $c('chain-override').classList.add('hidden');
-  $c('chain-word').value = '';
-  chain.team = chain.team === 'red' ? 'blue' : 'red';
-  chainScores(); chainTeamUI();
-  chainMsg(t('chainGood', { w: word, team: t(chain.team === 'red' ? 'redTeam' : 'blueTeam') }), 'ok');
+  c.input.value = word; c.input.disabled = true;
+  c.el.classList.remove('bad', 'sel', 'locked-out'); c.el.classList.add(chain.team);
+  chain.order.push(i);
+  if (chain.sel === i) chain.sel = -1;
+  c.input.blur(); chainFit(c);
+  chainSwitchTeam(); chainScores();
+  chainMsg(t('chainGood', { w: word, team: chainTeamName() }), 'ok');
 }
-function chainReject(msg) {
-  const c = chain.cells[chain.sel];
-  if (c && !c.state) { c.state = 'bad'; c.el.classList.remove('red', 'blue'); c.el.classList.add('bad'); }
-  chainMsg(msg, 'err');
+function chainReject(i, msg) {
+  const c = chain.cells[i];
+  chainStopTimer();
+  c.team = chain.team; c.state = 'bad';
+  c.input.disabled = true;
+  c.el.classList.remove('red', 'blue', 'sel', 'locked-out'); c.el.classList.add('bad');
+  if (chain.sel === i) chain.sel = -1;
+  c.input.blur(); chainFit(c);
+  chainSwitchTeam(); chainScores();
+  chainMsg(msg + t('chainNextTeam', { team: chainTeamName() }), 'err');
 }
-function chainConfirm() {
-  if (chain.sel < 0) return chainMsg(t('chainNeedCell'), 'err');
-  const c = chain.cells[chain.sel];
-  if (c.state === 'ok' || c.state === 'start') return chainMsg(t('chainPick'), 'err');
-  const word = convertText($c('chain-word').value.trim());
+function chainSubmit(i) {
+  const c = chain.cells[i];
+  if (c.state) return;
+  const word = convertText(c.input.value.trim());
   if (!word) return chainMsg(t('chainNeedWord'), 'err');
+  c.input.value = word; chainFit(c);
   const used = chain.cells.filter(x => x.word).map(x => x.word);
-  if (used.includes(word)) return chainReject(t('chainDup', { w: word }));
-  if (TYPO[word]) return chainReject(t('chainTypo', { w: word, hint: TYPO[word] }));
-  if (chain.last >= 0) {
-    if (!chainAdjacent(chain.last, chain.sel)) return chainMsg(t('chainNotAdj'), 'err');
-    const prev = chain.cells[chain.last].word;
-    const need = Array.from(prev).pop();
-    if (Array.from(word)[0] !== need) return chainMsg(t('chainNotChain', { c: need }), 'err');
+  if (used.includes(word)) return chainReject(i, t('chainDup', { w: word }));
+  if (TYPO[word]) return chainReject(i, t('chainTypo', { w: word, hint: TYPO[word] }));
+  if (chain.order.length) {
+    const last = chain.order[chain.order.length - 1];
+    if (!chainAdjacent(last, i)) return chainReject(i, t('chainNotAdj'));
+    const need = Array.from(chain.cells[last].word).pop();
+    if (Array.from(word)[0] !== need) return chainReject(i, t('chainNotChain', { c: need }));
   }
-  const list = splitWords($c('chain-wordlist').value).map(w => convertText(w));
-  if (list.length && !list.includes(word)) {
-    chain.pending = word;
-    $c('chain-override').classList.remove('hidden');
-    return chainMsg(t('chainNotInList', { w: word }), 'err');
-  }
-  chainAccept(word);
+  chainAccept(i, word);
 }
 function applause() {
   try {
@@ -1261,21 +1345,20 @@ function chainScorePopup() {
 }
 $c('chain-new').addEventListener('click', chainBuild);
 ['chain-cols', 'chain-rows', 'chain-start'].forEach(id => $c(id).addEventListener('change', chainBuild));
+$c('chain-limit').addEventListener('change', () => { if (!chain.timer) chainTimerUI(null); });
 $c('team-red').addEventListener('click', () => { chain.team = 'red'; chainTeamUI(); if (chain.sel >= 0) chainSelect(chain.sel); });
 $c('team-blue').addEventListener('click', () => { chain.team = 'blue'; chainTeamUI(); if (chain.sel >= 0) chainSelect(chain.sel); });
-$c('chain-confirm').addEventListener('click', chainConfirm);
-$c('chain-word').addEventListener('keydown', e => { if (e.key === 'Enter') chainConfirm(); });
-$c('chain-override').addEventListener('click', () => { if (chain.pending) chainAccept(chain.pending); });
 $c('chain-clear').addEventListener('click', () => {
-  if (chain.sel < 0) return;
-  const c = chain.cells[chain.sel];
+  if (chain.sel < 0) return chainMsg(t('chainNeedCell'), 'err');
+  const i = chain.sel, c = chain.cells[i];
   if (c.state === 'start') return;
-  const wasLast = chain.last === chain.sel;
-  c.word = ''; c.team = ''; c.state = ''; c.drawn = false; c.wordEl.textContent = '';
-  c.el.classList.remove('red', 'blue', 'bad');
-  c.cv.getContext('2d').clearRect(0, 0, c.cv.width, c.cv.height);
-  if (wasLast) { chain.last = -1; chain.cells.forEach((x, j) => { if (x.state === 'ok' || x.state === 'start') chain.last = j; }); }
-  chainScores(); chainSelect(chain.sel); chainMsg(t('chainPick'));
+  if (chain.timer && chain.timer.i !== i) return;
+  if (chain.timer) chainStopTimer();
+  chain.order = chain.order.filter(j => j !== i);
+  c.word = ''; c.team = ''; c.state = ''; c.input.value = ''; c.input.disabled = false;
+  c.el.classList.remove('red', 'blue', 'bad', 'locked-out');
+  chainScores(); chainSelect(i); chainMsg(t('chainPick')); chainFit(c);
+  c.input.focus();
 });
 $c('chain-score').addEventListener('click', chainScorePopup);
 window.addEventListener('resize', () => { if (state.view === 'chain') chainResize(); });

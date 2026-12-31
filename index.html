@@ -148,8 +148,8 @@
   body.chain-mode .topbar h2 { font-size: 1.75rem; }
   .train-top { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem .9rem; background:#F8F4EC; border:1.5px solid #C9BBA6; padding:.5rem .8rem; font-size:17px; font-weight:700; }
   .train-top .field { flex-direction:row; align-items:center; gap:.35em; white-space:nowrap; } .train-top .field span { white-space:nowrap; }
-  .train-top .field input { font-size:1.15em; font-weight:900; text-align:center; padding:.18em .35em; width:5.2em; }
-  .train-top #chain-start { width:6em; }
+  .train-top .field input { font-size:1.15em; font-weight:900; text-align:center; padding:.18em .35em; width:4.2em; }
+  .train-top #chain-start { width:4.5em; }
   .train-clock { margin-left:auto; display:flex; align-items:center; gap:.5rem; font-size:1.15em; }
   .train-clock strong { font-size:2.6em; line-height:1; font-variant-numeric:tabular-nums; color:#2B1D1A; }
   .train-clock.urgent strong { color:#C0392B; }
@@ -158,6 +158,12 @@
   .team-btn.red.on { background:#C0392B; border-color:#C0392B; color:#fff; }
   .team-btn.blue.on { background:#2471A3; border-color:#2471A3; color:#fff; }
   .score-line { font-weight:900; font-size:1.45em; }
+  .turn-pill { font-weight:900; font-size:1.35em; padding:.22em .9em; border-radius:999px; color:#fff; background:#C0392B; border:2.5px solid #2B1D1A; white-space:nowrap; }
+  .turn-pill.blue { background:#2471A3; }
+  #chain-rejudge { font-size:1.35em; font-weight:900; padding:.3em 1.1em; background:#F39C12; border:2.5px solid #2B1D1A; color:#2B1D1A; }
+  #chain-rejudge:active { transform:scale(.96); }
+  .car .turntag { position:absolute; top:-16px; left:50%; transform:translateX(-50%); font-weight:900; font-size:1.05rem; padding:.08em .8em; border-radius:999px; color:#fff; z-index:4; white-space:nowrap; border:2px solid #fff; }
+  .car .turntag.red { background:#C0392B; } .car .turntag.blue { background:#2471A3; }
   .score-line .r { color:#C0392B; } .score-line .b { color:#2471A3; }
   .chain-rules { margin-top:.45rem; padding:.4em .8em; background:#fff; border:1.5px solid #C9BBA6; font-size:16.5px; }
   .chain-rules ul { margin:0; padding-left:1.15em; line-height:1.4; font-weight:700; display:flex; flex-wrap:wrap; gap:0 1.6em; }
@@ -371,13 +377,16 @@
         <button type="button" class="team-btn blue" id="team-blue" data-i18n="blueTeam">藍隊</button>
       </div>
       <div class="score-line"><span class="r"><span data-i18n="redTeam">紅隊</span> <span id="score-red">0</span></span> · <span class="b"><span data-i18n="blueTeam">藍隊</span> <span id="score-blue">0</span></span></div>
+      <div class="turn-pill" id="turn-pill"></div>
+      <button type="button" class="btn" id="chain-rejudge" data-i18n="chainRejudge">老師重判</button>
       <button type="button" class="btn" id="chain-score" data-i18n="chainScore">統計分數</button>
       <div class="train-clock" id="train-clock"><span data-i18n="chainLeft">剩下</span><strong id="train-clock-num">5:00</strong></div>
     </div>
     <div class="chain-rules"><ul>
-      <li data-i18n="chainRule1">用上一節最後一個字開始接：學→生→活→蹦亂跳→舞。</li>
+      <li data-i18n="chainRule1">能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以。</li>
       <li data-i18n="chainRule2">一節車廂打字按 Enter，對了車廂連上；打幾字得幾分。</li>
-      <li data-i18n="chainRule3">打錯 bu 聲，下一組必須在同一節更正，改對得 1 分，沒改對一直輪。</li>
+      <li data-i18n="chainRule3">打錯 bu 聲，換另一隊在同一節更正，改對得 1 分，沒改對一直換隊輪。</li>
+      <li data-i18n="chainRule5">判錯了？老師按「老師重判」就變對；判對了按重判就變錯。</li>
       <li data-i18n="chainRule4">重複的詞不行；破音字可用其他讀音接。</li>
     </ul></div>
     <div class="chain-msg" id="chain-msg"></div>
@@ -397,9 +406,14 @@ const I18N = {
     appTitle: '詞語遊戲', appSub: '輸入生詞，馬上做出尋寶單和 BINGO 卡', chooseScript: '請先選擇簡體或繁體', footer: 'Shelleytaiwan 製作 · 2027 · 請勿商用',
     chainTitle: '詞語接龍', chainDesc: '紅藍兩組，火車車廂打字接龍',
     chainMinutes: '預計玩多久（分鐘）', chainStart: '起始詞', chainStartPh: '例如：學', chainStartBtn: '開始', chainLeft: '剩下',
-    chainRule1: '用上一節最後一個字開始接：學→生→活→蹦亂跳→舞。',
+    chainRule1: '能組詞就對：學→生→活→動→物（動物）、動→作（動作）都可以。',
     chainRule2: '一節車廂打字按 Enter，對了車廂連上；打幾字得幾分。',
-    chainRule3: '打錯 bu 聲，下一組必須在同一節更正，改對得 1 分，沒改對一直輪。',
+    chainRule3: '打錯 bu 聲，換另一隊在同一節更正，改對得 1 分，沒改對一直換隊輪。',
+    chainRule5: '判錯了？老師按「老師重判」就變對；判對了按重判就變錯。',
+    chainRejudge: '老師重判', chainTurnNow: '現在輪到{team}', chainFixTurn: '{team}更正中',
+    chainRejudgeGood: '老師重判：「{w}」算對，連上了，+{n}分！換{team}接。',
+    chainRejudgeBad: '老師重判：「{w}」算錯，車廂斷開。換{team}在同一節更正，改對得 1 分。',
+    chainRejudgeNone: '還沒有判定，先打一節車廂。',
     chainRule4: '重複的詞不行；破音字可用其他讀音接。',
     redTeam: '紅隊', blueTeam: '藍隊', chainScore: '統計分數',
     chainPick: '紅隊先來：用「{c}」開始接，在車廂裡打字按 Enter。',
@@ -440,9 +454,14 @@ const I18N = {
     appTitle: '词语游戏', appSub: '输入生词，马上做出寻宝单和 BINGO 卡', chooseScript: '请先选择简体或繁体', footer: 'Shelleytaiwan 制作 · 2027 · 请勿商用',
     chainTitle: '词语接龙', chainDesc: '红蓝两组，火车车厢打字接龙',
     chainMinutes: '预计玩多久（分钟）', chainStart: '起始词', chainStartPh: '例如：学', chainStartBtn: '开始', chainLeft: '剩下',
-    chainRule1: '用上一节最后一个字开始接：学→生→活→蹦乱跳→舞。',
+    chainRule1: '能组词就对：学→生→活→动→物（动物）、动→作（动作）都可以。',
     chainRule2: '一节车厢打字按 Enter，对了车厢连上；打几字得几分。',
-    chainRule3: '打错 bu 声，下一组必须在同一节更正，改对得 1 分，没改对一直轮。',
+    chainRule3: '打错 bu 声，换另一队在同一节更正，改对得 1 分，没改对一直换队轮。',
+    chainRule5: '判错了？老师按“老师重判”就变对；判对了按重判就变错。',
+    chainRejudge: '老师重判', chainTurnNow: '现在轮到{team}', chainFixTurn: '{team}更正中',
+    chainRejudgeGood: '老师重判：“{w}”算对，连上了，+{n}分！换{team}接。',
+    chainRejudgeBad: '老师重判：“{w}”算错，车厢断开。换{team}在同一节更正，改对得 1 分。',
+    chainRejudgeNone: '还没有判定，先打一节车厢。',
     chainRule4: '重复的词不行；破音字可用其他读音接。',
     redTeam: '红队', blueTeam: '蓝队', chainScore: '统计分数',
     chainPick: '红队先来：用“{c}”开始接，在车厢里打字按 Enter。',
@@ -1113,7 +1132,7 @@ async function downloadPdf(name) {
    更正，改對得 1 分，沒改對一直輪，不能跳過開新節。重複詞判錯。
    老師填預計玩幾分鐘，倒數到時間宣佈冠軍。 */
 const TYPO = { '遊泳':'游泳的「游」','遊水':'游泳的「游」','游水':'游泳的「游」','學效':'學校的「校」','学效':'学校的「校」','學聲':'學生的「生」','学声':'学生的「生」','教雪':'教學的「學」','生話':'生活的「活」','生话':'生活的「活」','朋有':'朋友的「友」','老事':'老師的「師」','同雪':'同學的「學」','蘋菓':'蘋果的「果」','苹菓':'苹果的「果」','已後':'以後的「以」','因該':'應該的「應」','应刻':'应该的「该」','坐位':'座位的「座」','做業':'作業的「作」','连习':'練習的「練」','連習':'練習的「練」','复習':'複習的「複」','沒關系':'沒關係的「係」','没关系':'没关系的「系」','喜觀':'喜歡的「歡」','知到':'知道的「道」','覺的':'覺得的「得」','便易':'便宜的「宜」','電惱':'電腦的「腦」','手雞':'手機的「機」','飛雞':'飛機的「機」','名天':'明天的「明」','今田':'今天的「天」','作天':'昨天的「昨」','星其':'星期的「期」','時問':'時間的「間」','旅形':'旅行的「行」','吃反':'吃飯的「飯」','睡學':'睡覺的「覺」','上棵':'上課的「課」','考式':'考試的「試」','問提':'問題的「題」','回達':'回答的「答」','學交':'學校的「校」','圖書管':'圖書館的「館」','餐聽':'餐廳的「廳」','醫原':'醫院的「院」','銀航':'銀行的「行」','郵居':'郵局的「局」','市常':'市場的「場」','公圓':'公園的「園」','天汽':'天氣的「氣」','下魚':'下雨的「雨」' };
-const WORD_LIST = ('教學 學生 學習 學校 老師 同學 教室 課本 功課 作業 考試 問題 回答 練習 複習 預習 生詞 語法 發音 拼音 漢字 中文 英文 日文 語言 說話 聽力 閱讀 寫作 字典 大學 中學 小學 幼稚園 校長 班級 課程 學期 假期 畢業 入學 放學 上課 下課 課堂 講義 筆記 鉛筆 原子筆 橡皮擦 書包 黑板 粉筆 桌子 椅子 窗戶 門口 樓梯 電梯 教材 知識 教育 文化 歷史 地理 數學 物理 化學 生物 音樂 美術 體育 科學 技術 電腦 手機 網路 網站 影片 照片 相機 電視 電影 新聞 雜誌 報紙 廣告 節目 廣播 爸爸 媽媽 父親 母親 哥哥 姐姐 弟弟 妹妹 兒子 女兒 孩子 嬰兒 朋友 鄰居 客人 主人 先生 小姐 太太 女士 男生 女生 男人 女人 老人 年輕人 小朋友 家人 親戚 夫妻 丈夫 妻子 爺爺 奶奶 外公 外婆 叔叔 阿姨 舅舅 姑姑 表哥 表姐 同事 老闆 員工 經理 醫生 護士 病人 警察 司機 農民 工人 商人 演員 歌手 作家 畫家 記者 律師 法官 士兵 消防員 郵差 服務員 廚師 理髮師 設計師 工程師 科學家 藝術家 運動員 教練 裁判 觀眾 讀者 作者 編輯 翻譯 導遊 旅客 遊客 顧客 今天 明天 昨天 前天 後天 早上 上午 中午 下午 晚上 夜裡 凌晨 現在 以前 以後 剛才 馬上 立刻 已經 還沒 正在 將來 過去 未來 今年 明年 去年 前年 這週 上週 下週 週末 生日 節日 春節 中秋 端午 聖誕 新年 平日 每年 每天 每週 每月 分鐘 時間 時候 期間 開始 結束 早晨 黃昏 傍晚 深夜 午夜 家裡 公司 醫院 銀行 郵局 超市 市場 商店 餐廳 飯店 旅館 機場 車站 港口 公園 圖書館 博物館 美術館 電影院 劇院 體育館 游泳池 動物園 植物園 教堂 寺廟 神社 城市 鄉村 村莊 鎮上 首都 國家 地區 地方 地址 街道 馬路 橋樑 河流 湖泊 海洋 山上 山下 森林 草原 沙漠 島嶼 海邊 河邊 湖邊 路邊 旁邊 前面 後面 左邊 右邊 上面 下面 裡面 外面 中間 附近 遠處 對面 隔壁 樓上 樓下 房間 客廳 臥室 廚房 浴室 廁所 陽台 花園 院子 窗邊 牆上 地上 天上 空中 水裡 汽車 火車 飛機 輪船 公車 巴士 地鐵 捷運 計程車 腳踏車 摩托車 高鐵 新幹線 電車 渡輪 帆船 直升機 卡車 貨車 救護車 消防車 警車 校車 機車 單車 船隻 飛機場 火車站 公車站 地鐵站 停車場 加油站 紅綠燈 人行道 斑馬線 十字路口 高速公路 隧道 米飯 麵條 麵包 饅頭 包子 餃子 餛飩 湯圓 粽子 月餅 蛋糕 餅乾 糖果 巧克力 冰淇淋 布丁 果凍 牛奶 豆漿 咖啡 茶水 紅茶 綠茶 啤酒 葡萄酒 果汁 汽水 礦泉水 湯麵 牛肉麵 炒飯 炒麵 壽司 拉麵 披薩 漢堡 薯條 沙拉 三明治 牛排 豬排 雞排 魚排 蝦子 螃蟹 貝類 雞蛋 鴨蛋 豆腐 豆乾 花生 瓜子 核桃 杏仁 腰果 葡萄 蘋果 香蕉 橘子 橙子 檸檬 西瓜 哈密瓜 草莓 藍莓 櫻桃 桃子 李子 梨子 芒果 鳳梨 菠蘿 木瓜 火龍果 奇異果 葡萄柚 柚子 柿子 栗子 地瓜 馬鈴薯 番茄 黃瓜 茄子 青椒 洋蔥 大蒜 生薑 蔥花 香菜 菠菜 白菜 高麗菜 花椰菜 胡蘿蔔 白蘿蔔 玉米 豌豆 四季豆 毛豆 蘑菇 香菇 木耳 海帶 紫菜 鹽巴 糖粉 醬油 辣椒 胡椒 咖哩 味噌 泡菜 酸菜 榨菜 太陽 月亮 星星 地球 天空 雲朵 白雲 烏雲 雨水 雪花 冰雹 霧氣 露水 霜凍 雷聲 閃電 彩虹 風雨 颱風 地震 洪水 火災 乾旱 春天 夏天 秋天 冬天 季節 天氣 溫度 濕度 空氣 陽光 月光 星光 海浪 河水 湖水 泉水 瀑布 溪流 池塘 水庫 大海 沙灘 岩石 石頭 沙子 泥土 土地 田野 農田 菜園 果園 茶園 竹林 松樹 櫻花 梅花 桃花 梨花 荷花 菊花 蘭花 牡丹 玫瑰 百合 向日葵 鬱金香 薰衣草 楓葉 銀杏 柳樹 榕樹 樟樹 柏樹 杉樹 梧桐 芭蕉 椰樹 貓咪 狗狗 小貓 小狗 鳥兒 魚兒 馬兒 牛羊 兔子 老鼠 松鼠 猴子 熊貓 黑熊 白熊 獅子 老虎 豹子 大象 犀牛 河馬 長頸鹿 斑馬 羊駝 駱駝 袋鼠 企鵝 海豚 鯨魚 鯊魚 章魚 烏賊 蝦蟹 貝殼 珊瑚 海龜 青蛙 蛇類 蜥蜴 蝴蝶 蜜蜂 螞蟻 蜘蛛 蚊子 蒼蠅 蜻蜓 螢火蟲 蟋蟀 蚱蜢 瓢蟲 蝸牛 蚯蚓 蠶蟲 頭部 頭髮 臉龐 眼睛 眉毛 鼻子 嘴巴 嘴唇 牙齒 舌頭 耳朵 脖子 肩膀 手臂 手掌 手指 指甲 胸部 背部 肚子 腰部 大腿 小腿 膝蓋 腳掌 腳趾 皮膚 骨頭 肌肉 心臟 肺部 肝臟 胃部 腸道 血液 神經 大腦 身體 健康 疾病 感冒 發燒 咳嗽 頭痛 牙痛 腹痛 過敏 受傷 流血 骨折 手術 住院 出院 檢查 治療 藥物 藥片 藥水 注射 疫苗 口罩 體溫 血壓 脈搏 呼吸 睡眠 夢境 疲勞 休息 運動 健身 瑜珈 跑步 游泳 騎車 爬山 散步 慢跑 快走 跳繩 起床 睡覺 洗臉 刷牙 洗澡 洗頭 梳頭 穿衣 脫衣 吃飯 喝水 做飯 炒菜 煮湯 烤肉 蒸魚 炸雞 切菜 洗碗 打掃 整理 收拾 洗衣 曬衣 熨衣 購物 買菜 賣菜 付錢 找錢 存錢 取錢 借錢 還錢 賺錢 花錢 省錢 工作 上班 下班 加班 開會 出差 旅行 旅遊 度假 露營 野餐 釣魚 滑雪 滑冰 衝浪 潛水 登山 健行 駕駛 停車 搭車 轉車 上車 下車 進門 出門 開門 關門 開窗 關窗 開燈 關燈 開機 關機 打電話 接電話 傳訊息 寄信 收信 寫信 讀信 看書 讀報 寫字 畫畫 唱歌 跳舞 彈琴 吹笛 打鼓 拍照 錄影 看電影 聽音樂 玩遊戲 下棋 打牌 猜謎 講故事 說笑話 聊天 談話 討論 演講 報告 表演 演出 比賽 競賽 測驗 訓練 研究 調查 訪問 參觀 拜訪 探望 照顧 幫助 支持 鼓勵 安慰 祝賀 感謝 道歉 原諒 歡迎 歡送 邀請 拒絕 接受 同意 反對 決定 選擇 改變 增加 減少 提高 降低 完成 繼續 停止 暫停 取消 推遲 提前 延後 準備 安排 計劃 組織 管理 經營 銷售 購買 出售 租借 歸還 借用 使用 利用 製作 生產 製造 修理 維修 安裝 設計 發明 創造 發現 發展 進步 成長 成功 失敗 勝利 輸贏 得分 失分 進球 射門 傳球 接球 投籃 生活 日子 日常 習慣 風俗 傳統 節慶 慶典 婚禮 派對 聚會 會議 活動 展覽 運動會 夜市 市集 商場 百貨 便利店 書店 藥局 花店 麵包店 咖啡店 茶館 酒吧 餐館 小吃 攤位 菜市場 高興 快樂 開心 幸福 滿意 舒服 舒適 放鬆 輕鬆 愉快 興奮 激動 感動 驚訝 驚喜 好奇 有趣 無聊 寂寞 孤單 難過 傷心 痛苦 害怕 緊張 焦慮 擔心 生氣 憤怒 失望 後悔 羨慕 嫉妒 驕傲 自信 謙虛 勇敢 堅強 溫柔 善良 聰明 努力 認真 細心 耐心 熱心 冷靜 樂觀 悲觀 積極 消極 主動 自由 平等 公平 正義 安全 危險 疲倦 飢餓 口渴 溫暖 涼爽 炎熱 寒冷 乾燥 潮濕 明亮 黑暗 安靜 熱鬧 乾淨 整齊 漂亮 美麗 可愛 帥氣 優雅 大方 簡單 複雜 容易 困難 方便 麻煩 重要 必要 特別 普通 一般 正常 新鮮 陳舊 年輕 年老 高大 矮小 肥胖 瘦弱 強壯 虛弱 快速 緩慢 便宜 昂貴 富有 貧窮 忙碌 空閒 有空 沒空 紅色 藍色 綠色 黃色 白色 黑色 灰色 粉色 紫色 橙色 棕色 金色 銀色 彩色 圓形 方形 三角形 矩形 心形 星形 菱形 梯形 衣服 褲子 裙子 洋裝 西裝 外套 大衣 毛衣 襯衫 短袖 長袖 背心 內衣 內褲 襪子 鞋子 靴子 拖鞋 涼鞋 帽子 圍巾 手套 眼鏡 墨鏡 手錶 項鍊 耳環 戒指 手鐲 包包 背包 手提包 錢包 雨傘 太陽傘 鑰匙 平板 耳機 喇叭 充電器 電池 電線 插座 燈泡 檯燈 吊燈 風扇 冷氣 暖氣 冰箱 洗衣機 烘衣機 吸塵器 音響 攝影機 印表機 影印機 電話 遙控器 學中文 學英文 學日文 圖書館 博物館 美術館 動物園 植物園 遊樂園 游泳池 體育館 電影院 便利店 火車站 飛機場 公車站 地鐵站 停車場 加油站 幼稚園 小學生 中學生 大學生 研究生 服務員 消防員 售貨員 快遞員 外送員 計程車 腳踏車 摩托車 自行車 電動車 救護車 消防車 紅綠燈 人行道 斑馬線 百貨公司 便利商店 十字路口 高速公路 一心一意 三心二意 四面八方 五顏六色 六神無主 七上八下 八仙過海 九牛一毛 十全十美 百發百中 千方百計 萬眾一心 畫蛇添足 守株待兔 亡羊補牢 井底之蛙 對牛彈琴 狐假虎威 葉公好龍 掩耳盜鈴 自相矛盾 刻舟求劍 拔苗助長 愚公移山 精衛填海 夸父追日 后羿射日 嫦娥奔月 牛郎織女 望梅止渴 聞雞起舞 臥薪嘗膽 破釜沉舟 紙上談兵 指鹿為馬 朝三暮四 杯弓蛇影 驚弓之鳥 班門弄斧 拋磚引玉 雪中送炭 錦上添花 火上加油 落井下石 順手牽羊 偷天換日 移花接木 無中生有 有備無患 防患未然 未雨綢繆 不可思議 莫名其妙 亂七八糟 一模一樣 一清二楚 一乾二淨 一窮二白 一刀兩斷 一舉兩得 一石二鳥 一箭雙鵰 兩全其美 三番五次 三言兩語 四通八達 五花八門 七嘴八舌 九死一生 十萬火急 千真萬確 萬無一失 心想事成 萬事如意 恭喜發財 年年有餘 歲歲平安 身體健康 工作順利 學習進步 步步高升 馬到成功 龍馬精神 生日快樂 聖誕快樂 新年快樂 教学 学生 学习 学校 老师 同学 教室 课本 功课 作业 考试 问题 回答 练习 复习 预习 生词 语法 发音 拼音 汉字 中文 英文 日文 语言 说话 听力 阅读 写作 字典 大学 中学 小学 幼儿园 校长 班级 课程 学期 假期 毕业 入学 放学 上课 下课 课堂 讲义 笔记 铅笔 橡皮擦 书包 黑板 粉笔 桌子 椅子 窗户 门口 楼梯 电梯 教材 知识 教育 文化 历史 地理 数学 物理 化学 生物 音乐 美术 体育 科学 技术 电脑 手机 网络 网站 影片 照片 相机 电视 电影 新闻 杂志 报纸 广告 节目 广播 爸爸 妈妈 父亲 母亲 哥哥 姐姐 弟弟 妹妹 儿子 女儿 孩子 婴儿 朋友 邻居 客人 主人 先生 小姐 太太 女士 男生 女生 男人 女人 老人 年轻人 家人 亲戚 夫妻 爷爷 奶奶 外公 外婆 叔叔 阿姨 舅舅 姑姑 同事 老板 员工 经理 医生 护士 病人 警察 司机 农民 工人 商人 演员 歌手 作家 画家 记者 律师 法官 士兵 消防员 邮差 服务员 厨师 设计师 工程师 科学家 艺术家 运动员 教练 裁判 观众 读者 作者 编辑 翻译 导游 旅客 游客 顾客 今天 明天 昨天 早上 上午 中午 下午 晚上 现在 以前 以后 刚才 马上 立刻 已经 还没 正在 将来 过去 未来 今年 明年 去年 周末 生日 节日 春节 中秋 端午 圣诞 新年 时间 时候 开始 结束 早晨 黄昏 傍晚 深夜 午夜 家里 公司 医院 银行 邮局 超市 市场 商店 餐厅 饭店 旅馆 机场 车站 公园 图书馆 博物馆 美术馆 电影院 剧院 体育馆 游泳池 动物园 植物园 教堂 寺庙 城市 乡村 村庄 首都 国家 地区 地方 地址 街道 马路 桥梁 河流 湖泊 海洋 山上 森林 草原 沙漠 岛屿 海边 河边 湖边 路边 旁边 前面 后面 左边 右边 上面 下面 里面 外面 中间 附近 远处 对面 隔壁 楼上 楼下 房间 客厅 卧室 厨房 浴室 厕所 阳台 花园 院子 门口 窗边 墙上 地上 天上 空中 汽车 火车 飞机 轮船 公车 巴士 地铁 计程车 脚踏车 摩托车 高铁 电车 渡轮 帆船 直升机 卡车 货车 救护车 消防车 警车 校车 机车 单车 飞机场 火车站 公车站 地铁站 停车场 加油站 红绿灯 人行道 斑马线 米饭 面条 面包 馒头 包子 饺子 馄饨 汤圆 粽子 月饼 蛋糕 饼干 糖果 巧克力 冰淇淋 布丁 果冻 牛奶 豆浆 咖啡 茶水 红茶 绿茶 啤酒 葡萄酒 果汁 汽水 矿泉水 牛肉面 炒饭 炒面 寿司 拉面 披萨 汉堡 薯条 沙拉 三明治 牛排 猪排 鸡排 鱼排 虾子 螃蟹 鸡蛋 鸭蛋 豆腐 花生 瓜子 核桃 杏仁 腰果 葡萄 苹果 香蕉 橘子 橙子 柠檬 西瓜 哈密瓜 草莓 蓝莓 樱桃 桃子 李子 梨子 芒果 凤梨 菠萝 木瓜 火龙果 奇异果 葡萄柚 柚子 柿子 栗子 地瓜 马铃薯 番茄 黄瓜 茄子 青椒 洋葱 大蒜 生姜 葱花 香菜 菠菜 白菜 高丽菜 花椰菜 胡萝卜 白萝卜 玉米 豌豆 四季豆 毛豆 蘑菇 香菇 木耳 海带 紫菜 盐巴 糖粉 酱油 辣椒 胡椒 咖喱 味噌 泡菜 太阳 月亮 星星 地球 天空 云朵 白云 乌云 雨水 雪花 冰雹 雾气 露水 雷声 闪电 彩虹 风雨 台风 地震 洪水 火灾 干旱 春天 夏天 秋天 冬天 季节 天气 温度 湿度 空气 阳光 月光 星光 海浪 河水 湖水 泉水 瀑布 溪流 池塘 水库 大海 沙滩 岩石 石头 沙子 泥土 土地 田野 农田 菜园 果园 茶园 竹林 松树 樱花 梅花 桃花 梨花 荷花 菊花 兰花 牡丹 玫瑰 百合 向日葵 郁金香 薰衣草 枫叶 银杏 柳树 榕树 樟树 柏树 杉树 梧桐 芭蕉 椰树 猫咪 狗狗 小猫 小狗 鸟儿 鱼儿 马儿 兔子 老鼠 松鼠 猴子 熊猫 黑熊 白熊 狮子 老虎 豹子 大象 犀牛 河马 长颈鹿 斑马 羊驼 骆驼 袋鼠 企鹅 海豚 鲸鱼 鲨鱼 章鱼 乌贼 虾蟹 螃蟹 贝壳 珊瑚 海龟 青蛙 蛇类 蜥蜴 蝴蝶 蜜蜂 蚂蚁 蜘蛛 蚊子 苍蝇 蜻蜓 萤火虫 蟋蟀 蚱蜢 瓢虫 蜗牛 蚯蚓 蚕虫 生活 日子 日常 习惯 风俗 传统 节庆 庆典 婚礼 派对 聚会 会议 活动 展览 运动会 夜市 市集 商场 百货 便利店 书店 药局 花店 面包店 咖啡店 茶馆 酒吧 餐馆 小吃 摊位 菜市场 学中文 学英文 学日文 一心一意 三心二意 四面八方 五颜六色 六神无主 七上八下 八仙过海 九牛一毛 十全十美 百发百中 千方百计 万众一心 画蛇添足 守株待兔 亡羊补牢 井底之蛙 对牛弹琴 狐假虎威 叶公好龙 掩耳盗铃 自相矛盾 刻舟求剑 拔苗助长 愚公移山 精卫填海 夸父追日 后羿射日 嫦娥奔月 牛郎织女 望梅止渴 闻鸡起舞 卧薪尝胆 破釜沉舟 纸上谈兵 指鹿为马 朝三暮四 杯弓蛇影 惊弓之鸟 班门弄斧 抛砖引玉 雪中送炭 锦上添花 火上加油 落井下石 顺手牵羊 偷天换日 移花接木 无中生有 有备无患 防患未然 未雨绸缪 不可思议 莫名其妙 乱七八糟 一模一样 一清二楚 一干二净 一穷二白 一刀两断 一举两得 一石二鸟 一箭双雕 两全其美 三番五次 三言两语 四通八达 五花八门 七嘴八舌 九死一生 十万火急 千真万确 万无一失 心想事成 万事如意 恭喜发财 年年有余 岁岁平安 身体健康 工作顺利 学习进步 步步高升 马到成功 龙马精神 生日快乐 圣诞快乐 新年快乐 活蹦亂跳 活蹦乱跳 蹦亂跳 蹦乱跳 舞衣 衣櫥 衣橱 櫥櫃 橱柜 櫃子 柜子 子孫 子孙').split(' ');
+const WORD_LIST = ('教學 學生 學習 學校 老師 同學 教室 課本 功課 作業 考試 問題 回答 練習 複習 預習 生詞 語法 發音 拼音 漢字 中文 英文 日文 語言 說話 聽力 閱讀 寫作 字典 大學 中學 小學 幼稚園 校長 班級 課程 學期 假期 畢業 入學 放學 上課 下課 課堂 講義 筆記 鉛筆 原子筆 橡皮擦 書包 黑板 粉筆 桌子 椅子 窗戶 門口 樓梯 電梯 教材 知識 教育 文化 歷史 地理 數學 物理 化學 生物 音樂 美術 體育 科學 技術 電腦 手機 網路 網站 影片 照片 相機 電視 電影 新聞 雜誌 報紙 廣告 節目 廣播 爸爸 媽媽 父親 母親 哥哥 姐姐 弟弟 妹妹 兒子 女兒 孩子 嬰兒 朋友 鄰居 客人 主人 先生 小姐 太太 女士 男生 女生 男人 女人 老人 年輕人 小朋友 家人 親戚 夫妻 丈夫 妻子 爺爺 奶奶 外公 外婆 叔叔 阿姨 舅舅 姑姑 表哥 表姐 同事 老闆 員工 經理 醫生 護士 病人 警察 司機 農民 工人 商人 演員 歌手 作家 畫家 記者 律師 法官 士兵 消防員 郵差 服務員 廚師 理髮師 設計師 工程師 科學家 藝術家 運動員 教練 裁判 觀眾 讀者 作者 編輯 翻譯 導遊 旅客 遊客 顧客 今天 明天 昨天 前天 後天 早上 上午 中午 下午 晚上 夜裡 凌晨 現在 以前 以後 剛才 馬上 立刻 已經 還沒 正在 將來 過去 未來 今年 明年 去年 前年 這週 上週 下週 週末 生日 節日 春節 中秋 端午 聖誕 新年 平日 每年 每天 每週 每月 分鐘 時間 時候 期間 開始 結束 早晨 黃昏 傍晚 深夜 午夜 家裡 公司 醫院 銀行 郵局 超市 市場 商店 餐廳 飯店 旅館 機場 車站 港口 公園 圖書館 博物館 美術館 電影院 劇院 體育館 游泳池 動物園 植物園 教堂 寺廟 神社 城市 鄉村 村莊 鎮上 首都 國家 地區 地方 地址 街道 馬路 橋樑 河流 湖泊 海洋 山上 山下 森林 草原 沙漠 島嶼 海邊 河邊 湖邊 路邊 旁邊 前面 後面 左邊 右邊 上面 下面 裡面 外面 中間 附近 遠處 對面 隔壁 樓上 樓下 房間 客廳 臥室 廚房 浴室 廁所 陽台 花園 院子 窗邊 牆上 地上 天上 空中 水裡 汽車 火車 飛機 輪船 公車 巴士 地鐵 捷運 計程車 腳踏車 摩托車 高鐵 新幹線 電車 渡輪 帆船 直升機 卡車 貨車 救護車 消防車 警車 校車 機車 單車 船隻 飛機場 火車站 公車站 地鐵站 停車場 加油站 紅綠燈 人行道 斑馬線 十字路口 高速公路 隧道 米飯 麵條 麵包 饅頭 包子 餃子 餛飩 湯圓 粽子 月餅 蛋糕 餅乾 糖果 巧克力 冰淇淋 布丁 果凍 牛奶 豆漿 咖啡 茶水 紅茶 綠茶 啤酒 葡萄酒 果汁 汽水 礦泉水 湯麵 牛肉麵 炒飯 炒麵 壽司 拉麵 披薩 漢堡 薯條 沙拉 三明治 牛排 豬排 雞排 魚排 蝦子 螃蟹 貝類 雞蛋 鴨蛋 豆腐 豆乾 花生 瓜子 核桃 杏仁 腰果 葡萄 蘋果 香蕉 橘子 橙子 檸檬 西瓜 哈密瓜 草莓 藍莓 櫻桃 桃子 李子 梨子 芒果 鳳梨 菠蘿 木瓜 火龍果 奇異果 葡萄柚 柚子 柿子 栗子 地瓜 馬鈴薯 番茄 黃瓜 茄子 青椒 洋蔥 大蒜 生薑 蔥花 香菜 菠菜 白菜 高麗菜 花椰菜 胡蘿蔔 白蘿蔔 玉米 豌豆 四季豆 毛豆 蘑菇 香菇 木耳 海帶 紫菜 鹽巴 糖粉 醬油 辣椒 胡椒 咖哩 味噌 泡菜 酸菜 榨菜 太陽 月亮 星星 地球 天空 雲朵 白雲 烏雲 雨水 雪花 冰雹 霧氣 露水 霜凍 雷聲 閃電 彩虹 風雨 颱風 地震 洪水 火災 乾旱 春天 夏天 秋天 冬天 季節 天氣 溫度 濕度 空氣 陽光 月光 星光 海浪 河水 湖水 泉水 瀑布 溪流 池塘 水庫 大海 沙灘 岩石 石頭 沙子 泥土 土地 田野 農田 菜園 果園 茶園 竹林 松樹 櫻花 梅花 桃花 梨花 荷花 菊花 蘭花 牡丹 玫瑰 百合 向日葵 鬱金香 薰衣草 楓葉 銀杏 柳樹 榕樹 樟樹 柏樹 杉樹 梧桐 芭蕉 椰樹 貓咪 狗狗 小貓 小狗 鳥兒 魚兒 馬兒 牛羊 兔子 老鼠 松鼠 猴子 熊貓 黑熊 白熊 獅子 老虎 豹子 大象 犀牛 河馬 長頸鹿 斑馬 羊駝 駱駝 袋鼠 企鵝 海豚 鯨魚 鯊魚 章魚 烏賊 蝦蟹 貝殼 珊瑚 海龜 青蛙 蛇類 蜥蜴 蝴蝶 蜜蜂 螞蟻 蜘蛛 蚊子 蒼蠅 蜻蜓 螢火蟲 蟋蟀 蚱蜢 瓢蟲 蝸牛 蚯蚓 蠶蟲 頭部 頭髮 臉龐 眼睛 眉毛 鼻子 嘴巴 嘴唇 牙齒 舌頭 耳朵 脖子 肩膀 手臂 手掌 手指 指甲 胸部 背部 肚子 腰部 大腿 小腿 膝蓋 腳掌 腳趾 皮膚 骨頭 肌肉 心臟 肺部 肝臟 胃部 腸道 血液 神經 大腦 身體 健康 疾病 感冒 發燒 咳嗽 頭痛 牙痛 腹痛 過敏 受傷 流血 骨折 手術 住院 出院 檢查 治療 藥物 藥片 藥水 注射 疫苗 口罩 體溫 血壓 脈搏 呼吸 睡眠 夢境 疲勞 休息 運動 健身 瑜珈 跑步 游泳 騎車 爬山 散步 慢跑 快走 跳繩 起床 睡覺 洗臉 刷牙 洗澡 洗頭 梳頭 穿衣 脫衣 吃飯 喝水 做飯 炒菜 煮湯 烤肉 蒸魚 炸雞 切菜 洗碗 打掃 整理 收拾 洗衣 曬衣 熨衣 購物 買菜 賣菜 付錢 找錢 存錢 取錢 借錢 還錢 賺錢 花錢 省錢 工作 上班 下班 加班 開會 出差 旅行 旅遊 度假 露營 野餐 釣魚 滑雪 滑冰 衝浪 潛水 登山 健行 駕駛 停車 搭車 轉車 上車 下車 進門 出門 開門 關門 開窗 關窗 開燈 關燈 開機 關機 打電話 接電話 傳訊息 寄信 收信 寫信 讀信 看書 讀報 寫字 畫畫 唱歌 跳舞 彈琴 吹笛 打鼓 拍照 錄影 看電影 聽音樂 玩遊戲 下棋 打牌 猜謎 講故事 說笑話 聊天 談話 討論 演講 報告 表演 演出 比賽 競賽 測驗 訓練 研究 調查 訪問 參觀 拜訪 探望 照顧 幫助 支持 鼓勵 安慰 祝賀 感謝 道歉 原諒 歡迎 歡送 邀請 拒絕 接受 同意 反對 決定 選擇 改變 增加 減少 提高 降低 完成 繼續 停止 暫停 取消 推遲 提前 延後 準備 安排 計劃 組織 管理 經營 銷售 購買 出售 租借 歸還 借用 使用 利用 製作 生產 製造 修理 維修 安裝 設計 發明 創造 發現 發展 進步 成長 成功 失敗 勝利 輸贏 得分 失分 進球 射門 傳球 接球 投籃 生活 日子 日常 習慣 風俗 傳統 節慶 慶典 婚禮 派對 聚會 會議 活動 展覽 運動會 夜市 市集 商場 百貨 便利店 書店 藥局 花店 麵包店 咖啡店 茶館 酒吧 餐館 小吃 攤位 菜市場 高興 快樂 開心 幸福 滿意 舒服 舒適 放鬆 輕鬆 愉快 興奮 激動 感動 驚訝 驚喜 好奇 有趣 無聊 寂寞 孤單 難過 傷心 痛苦 害怕 緊張 焦慮 擔心 生氣 憤怒 失望 後悔 羨慕 嫉妒 驕傲 自信 謙虛 勇敢 堅強 溫柔 善良 聰明 努力 認真 細心 耐心 熱心 冷靜 樂觀 悲觀 積極 消極 主動 自由 平等 公平 正義 安全 危險 疲倦 飢餓 口渴 溫暖 涼爽 炎熱 寒冷 乾燥 潮濕 明亮 黑暗 安靜 熱鬧 乾淨 整齊 漂亮 美麗 可愛 帥氣 優雅 大方 簡單 複雜 容易 困難 方便 麻煩 重要 必要 特別 普通 一般 正常 新鮮 陳舊 年輕 年老 高大 矮小 肥胖 瘦弱 強壯 虛弱 快速 緩慢 便宜 昂貴 富有 貧窮 忙碌 空閒 有空 沒空 紅色 藍色 綠色 黃色 白色 黑色 灰色 粉色 紫色 橙色 棕色 金色 銀色 彩色 圓形 方形 三角形 矩形 心形 星形 菱形 梯形 衣服 褲子 裙子 洋裝 西裝 外套 大衣 毛衣 襯衫 短袖 長袖 背心 內衣 內褲 襪子 鞋子 靴子 拖鞋 涼鞋 帽子 圍巾 手套 眼鏡 墨鏡 手錶 項鍊 耳環 戒指 手鐲 包包 背包 手提包 錢包 雨傘 太陽傘 鑰匙 平板 耳機 喇叭 充電器 電池 電線 插座 燈泡 檯燈 吊燈 風扇 冷氣 暖氣 冰箱 洗衣機 烘衣機 吸塵器 音響 攝影機 印表機 影印機 電話 遙控器 學中文 學英文 學日文 圖書館 博物館 美術館 動物園 植物園 遊樂園 游泳池 體育館 電影院 便利店 火車站 飛機場 公車站 地鐵站 停車場 加油站 幼稚園 小學生 中學生 大學生 研究生 服務員 消防員 售貨員 快遞員 外送員 計程車 腳踏車 摩托車 自行車 電動車 救護車 消防車 紅綠燈 人行道 斑馬線 百貨公司 便利商店 十字路口 高速公路 一心一意 三心二意 四面八方 五顏六色 六神無主 七上八下 八仙過海 九牛一毛 十全十美 百發百中 千方百計 萬眾一心 畫蛇添足 守株待兔 亡羊補牢 井底之蛙 對牛彈琴 狐假虎威 葉公好龍 掩耳盜鈴 自相矛盾 刻舟求劍 拔苗助長 愚公移山 精衛填海 夸父追日 后羿射日 嫦娥奔月 牛郎織女 望梅止渴 聞雞起舞 臥薪嘗膽 破釜沉舟 紙上談兵 指鹿為馬 朝三暮四 杯弓蛇影 驚弓之鳥 班門弄斧 拋磚引玉 雪中送炭 錦上添花 火上加油 落井下石 順手牽羊 偷天換日 移花接木 無中生有 有備無患 防患未然 未雨綢繆 不可思議 莫名其妙 亂七八糟 一模一樣 一清二楚 一乾二淨 一窮二白 一刀兩斷 一舉兩得 一石二鳥 一箭雙鵰 兩全其美 三番五次 三言兩語 四通八達 五花八門 七嘴八舌 九死一生 十萬火急 千真萬確 萬無一失 心想事成 萬事如意 恭喜發財 年年有餘 歲歲平安 身體健康 工作順利 學習進步 步步高升 馬到成功 龍馬精神 生日快樂 聖誕快樂 新年快樂 教学 学生 学习 学校 老师 同学 教室 课本 功课 作业 考试 问题 回答 练习 复习 预习 生词 语法 发音 拼音 汉字 中文 英文 日文 语言 说话 听力 阅读 写作 字典 大学 中学 小学 幼儿园 校长 班级 课程 学期 假期 毕业 入学 放学 上课 下课 课堂 讲义 笔记 铅笔 橡皮擦 书包 黑板 粉笔 桌子 椅子 窗户 门口 楼梯 电梯 教材 知识 教育 文化 历史 地理 数学 物理 化学 生物 音乐 美术 体育 科学 技术 电脑 手机 网络 网站 影片 照片 相机 电视 电影 新闻 杂志 报纸 广告 节目 广播 爸爸 妈妈 父亲 母亲 哥哥 姐姐 弟弟 妹妹 儿子 女儿 孩子 婴儿 朋友 邻居 客人 主人 先生 小姐 太太 女士 男生 女生 男人 女人 老人 年轻人 家人 亲戚 夫妻 爷爷 奶奶 外公 外婆 叔叔 阿姨 舅舅 姑姑 同事 老板 员工 经理 医生 护士 病人 警察 司机 农民 工人 商人 演员 歌手 作家 画家 记者 律师 法官 士兵 消防员 邮差 服务员 厨师 设计师 工程师 科学家 艺术家 运动员 教练 裁判 观众 读者 作者 编辑 翻译 导游 旅客 游客 顾客 今天 明天 昨天 早上 上午 中午 下午 晚上 现在 以前 以后 刚才 马上 立刻 已经 还没 正在 将来 过去 未来 今年 明年 去年 周末 生日 节日 春节 中秋 端午 圣诞 新年 时间 时候 开始 结束 早晨 黄昏 傍晚 深夜 午夜 家里 公司 医院 银行 邮局 超市 市场 商店 餐厅 饭店 旅馆 机场 车站 公园 图书馆 博物馆 美术馆 电影院 剧院 体育馆 游泳池 动物园 植物园 教堂 寺庙 城市 乡村 村庄 首都 国家 地区 地方 地址 街道 马路 桥梁 河流 湖泊 海洋 山上 森林 草原 沙漠 岛屿 海边 河边 湖边 路边 旁边 前面 后面 左边 右边 上面 下面 里面 外面 中间 附近 远处 对面 隔壁 楼上 楼下 房间 客厅 卧室 厨房 浴室 厕所 阳台 花园 院子 门口 窗边 墙上 地上 天上 空中 汽车 火车 飞机 轮船 公车 巴士 地铁 计程车 脚踏车 摩托车 高铁 电车 渡轮 帆船 直升机 卡车 货车 救护车 消防车 警车 校车 机车 单车 飞机场 火车站 公车站 地铁站 停车场 加油站 红绿灯 人行道 斑马线 米饭 面条 面包 馒头 包子 饺子 馄饨 汤圆 粽子 月饼 蛋糕 饼干 糖果 巧克力 冰淇淋 布丁 果冻 牛奶 豆浆 咖啡 茶水 红茶 绿茶 啤酒 葡萄酒 果汁 汽水 矿泉水 牛肉面 炒饭 炒面 寿司 拉面 披萨 汉堡 薯条 沙拉 三明治 牛排 猪排 鸡排 鱼排 虾子 螃蟹 鸡蛋 鸭蛋 豆腐 花生 瓜子 核桃 杏仁 腰果 葡萄 苹果 香蕉 橘子 橙子 柠檬 西瓜 哈密瓜 草莓 蓝莓 樱桃 桃子 李子 梨子 芒果 凤梨 菠萝 木瓜 火龙果 奇异果 葡萄柚 柚子 柿子 栗子 地瓜 马铃薯 番茄 黄瓜 茄子 青椒 洋葱 大蒜 生姜 葱花 香菜 菠菜 白菜 高丽菜 花椰菜 胡萝卜 白萝卜 玉米 豌豆 四季豆 毛豆 蘑菇 香菇 木耳 海带 紫菜 盐巴 糖粉 酱油 辣椒 胡椒 咖喱 味噌 泡菜 太阳 月亮 星星 地球 天空 云朵 白云 乌云 雨水 雪花 冰雹 雾气 露水 雷声 闪电 彩虹 风雨 台风 地震 洪水 火灾 干旱 春天 夏天 秋天 冬天 季节 天气 温度 湿度 空气 阳光 月光 星光 海浪 河水 湖水 泉水 瀑布 溪流 池塘 水库 大海 沙滩 岩石 石头 沙子 泥土 土地 田野 农田 菜园 果园 茶园 竹林 松树 樱花 梅花 桃花 梨花 荷花 菊花 兰花 牡丹 玫瑰 百合 向日葵 郁金香 薰衣草 枫叶 银杏 柳树 榕树 樟树 柏树 杉树 梧桐 芭蕉 椰树 猫咪 狗狗 小猫 小狗 鸟儿 鱼儿 马儿 兔子 老鼠 松鼠 猴子 熊猫 黑熊 白熊 狮子 老虎 豹子 大象 犀牛 河马 长颈鹿 斑马 羊驼 骆驼 袋鼠 企鹅 海豚 鲸鱼 鲨鱼 章鱼 乌贼 虾蟹 螃蟹 贝壳 珊瑚 海龟 青蛙 蛇类 蜥蜴 蝴蝶 蜜蜂 蚂蚁 蜘蛛 蚊子 苍蝇 蜻蜓 萤火虫 蟋蟀 蚱蜢 瓢虫 蜗牛 蚯蚓 蚕虫 生活 日子 日常 习惯 风俗 传统 节庆 庆典 婚礼 派对 聚会 会议 活动 展览 运动会 夜市 市集 商场 百货 便利店 书店 药局 花店 面包店 咖啡店 茶馆 酒吧 餐馆 小吃 摊位 菜市场 学中文 学英文 学日文 一心一意 三心二意 四面八方 五颜六色 六神无主 七上八下 八仙过海 九牛一毛 十全十美 百发百中 千方百计 万众一心 画蛇添足 守株待兔 亡羊补牢 井底之蛙 对牛弹琴 狐假虎威 叶公好龙 掩耳盗铃 自相矛盾 刻舟求剑 拔苗助长 愚公移山 精卫填海 夸父追日 后羿射日 嫦娥奔月 牛郎织女 望梅止渴 闻鸡起舞 卧薪尝胆 破釜沉舟 纸上谈兵 指鹿为马 朝三暮四 杯弓蛇影 惊弓之鸟 班门弄斧 抛砖引玉 雪中送炭 锦上添花 火上加油 落井下石 顺手牵羊 偷天换日 移花接木 无中生有 有备无患 防患未然 未雨绸缪 不可思议 莫名其妙 乱七八糟 一模一样 一清二楚 一干二净 一穷二白 一刀两断 一举两得 一石二鸟 一箭双雕 两全其美 三番五次 三言两语 四通八达 五花八门 七嘴八舌 九死一生 十万火急 千真万确 万无一失 心想事成 万事如意 恭喜发财 年年有余 岁岁平安 身体健康 工作顺利 学习进步 步步高升 马到成功 龙马精神 生日快乐 圣诞快乐 新年快乐 活蹦亂跳 活蹦乱跳 蹦亂跳 蹦乱跳 舞衣 衣櫥 衣橱 櫥櫃 橱柜 櫃子 柜子 子孫 子孙 動物 動作 活動 運動 動畫 動人 動力 動手 動口 動心 動腦 動員 動搖 動盪 動靜 動詞 動機 動態 動線 動脈 動產 動工 動身 動怒 動情 動聽 動感 動物園 動物學 植物 食物 物品 物件 物質 物價 物流 物業 物產 物資 物種 物體 物事 物色 物語 物證 物件 物主 物販 作用 作家 作品 作法 作風 作戰 作息 作答 作曲 作畫 作詩 作夢 作怪 作罷 作主 作客 作伴 作證 作弊 作廢 作弄 作料 作物 作爲 作為 生活 生日 生病 生氣 生產 生意 生長 生存 生肖 生態 生機 生效 生疏 生硬 生動 生平 生前 生後 生來 生怕 生擒 生鏽 生火 生根 生芽 生字 生詞 生手 生客 生人 生母 生父 生涯 生計 生路 生門 生死 生靈 生殖 生育 生殖 學生 學期 學年 學費 學分 學位 學歷 學識 學問 學術 學者 學員 學徒 學派 學風 學制 學科 學門 學界 學海 學堂 學府 學社 學運 學潮 學霸 學渣 學齡 學籍 學號 學分 活潑 活該 活命 活路 活水 活火 活魚 活蝦 活蟹 活雞 活鴨 活豬 活牛 活羊 活馬 活狗 活貓 活鳥 活蟲 活樹 活花 活草 活土 活石 活金 活銀 活銅 活鐵 活木 活紙 活字 活版 活期 活存 活匯 活期存款 工作 工作日 工作室 工作者 工作服 工作量 工作法 工作面 工作臺 工作台 工作站 工作組 工作隊 工作團 工作營 工作坊 時間 時間表 時間點 時間段 時間線 時間軸 時間感 時間性 朋友 朋友圈 友情 友誼 友善 友愛 友邦 友軍 友人 友校 友店 友情價 老師 老闆 老人 老家 老鄉 老友 老同學 老朋友 老師傅 老先生 老太太 老奶奶 老爺爺 老爸 老媽 老哥 老姐 老弟 老妹 學校 校園 校長 校車 校服 校徽 校歌 校慶 校友 校門 校舍 校規 校紀 校風 校刊 校報 校隊 校際 校內 校外 教室 教材 教具 教案 教法 教研 教練 教官 教主 教堂 教會 教徒 教派 教義 教規 教條 教訓 教導 教誨 教養 教化 教育家 教育界 教育局 教育廳 教育處 教育科 中文 中學 中國 中央 中間 中午 中秋 中文系 中文書 中文版 中文名 中文歌 中文課 中文老師 中文學生 英文 英語 英文版 英文書 英文名 英文歌 英文課 日文 日語 日本 日子 日常 日記 日報 日曆 日出 日落 日照 日光 日月 日夜 日夜兼程 語言 語法 語音 語調 語氣 語境 語感 語彙 語詞 語句 語段 語篇 語體 語用 語義 語形 語序 語素 語根 語尾 語頭 說話 說明 說法 說詞 說書 說唱 說笑 說謊 說夢 說親 說媒 說客 說教 說理 說情 說愛 說恨 說愁 說苦 說樂 說喜 說怒 說哀 說懼 說驚 說疑 說信 說真 說假 說對 說錯 說好 說壞 說大 說小 說多 說少 說長 說短 說高 說低 說快 說慢 說早 說晚 說來 說去 說上 說下 說左 說右 說前 說後 說裡 說外 說東 說西 說南 說北 說春 說夏 說秋 說冬 聽力 聽話 聽說 聽寫 聽讀 聽講 聽課 聽歌 聽戲 聽書 聽報 聽新聞 聽音樂 聽故事 聽笑話 閱讀 讀書 讀報 讀信 讀詩 讀詞 讀句 讀段 讀篇 讀文 讀圖 讀表 讀數 讀音 讀法 讀者 讀物 讀本 讀經 讀史 讀哲 讀理 讀法學 寫作 寫字 寫信 寫詩 寫詞 寫句 寫段 寫篇 寫文 寫書 寫報 寫日記 寫作業 寫功課 寫考卷 寫答案 寫問題 寫故事 寫小說 寫劇本 寫歌詞 寫樂譜 寫程式 寫代碼 寫郵件 寫簡訊 寫留言 寫評論 寫心得 寫報告 寫論文 寫專欄 寫部落格 唱歌 唱戲 唱詩 唱詞 唱句 唱段 唱篇 唱文 唱書 唱報 唱新聞 唱音樂 唱故事 唱笑話 唱情歌 唱民歌 唱兒歌 唱校歌 唱國歌 唱生日歌 唱聖誕歌 唱新年歌 跳舞 跳繩 跳高 跳遠 跳水 跳傘 跳樓 跳河 跳海 跳湖 跳池 跳坑 跳洞 跳牆 跳窗 跳門 跳車 跳船 跳機 跳馬 跳牛 跳羊 跳豬 跳狗 跳貓 跳鳥 跳蟲 跳魚 跳蝦 跳蟹 跳蛙 跳蛇 跳龍 跳虎 跳獅 跳象 跳熊 跳猴 跳兔 跳鼠 跳松鼠 衣櫥 衣服 衣物 衣料 衣著 衣裝 衣飾 衣領 衣袖 衣襟 衣帶 衣扣 衣袋 衣兜 衣櫃 衣架 衣鉤 衣夾 衣箱 衣櫥櫃 衣帽 衣帽間 衣帽架 衣帽鉤 衣帽夾 衣帽箱 衣帽櫃 櫃子 櫃檯 櫃台 櫃門 子孫 子女 子弟 子民 子嗣 子息 子宮 子彈 子夜 子時 子丑 子寅 子卯 子辰 子巳 子午 子未 子申 子酉 子戌 子亥 子規 子鵑 子布穀 子杜鵑 孫子 孫女 孫兒 动物 动作 活动 运动 动画 动物园 植物 食物 物品 作用 作家 作品 工作 生活 生日 生病 生气 生产 生意 生长 生存 学生 学期 学校 老师 朋友 语言 说话 听力 阅读 写作 唱歌 跳舞 衣橱 柜子 子孙 孙子').split(' ');
 
 let WORDS_CACHE = {};
 function chainWords() {
@@ -1124,7 +1143,7 @@ function chainWords() {
   return set;
 }
 const $c = id => document.getElementById(id);
-const train = { words: [], scores: { red: 0, blue: 0 }, team: 'red', fixing: false, over: false, deadline: 0, iv: null, audio: null, composing: false, composedAt: 0 };
+const train = { words: [], scores: { red: 0, blue: 0 }, team: 'red', fixing: false, over: false, deadline: 0, iv: null, audio: null, composing: false, composedAt: 0, last: null };
 function chainMsg(msg, cls) { const m = $c('chain-msg'); m.textContent = msg; m.className = 'chain-msg' + (cls ? ' ' + cls : ''); }
 function teamName(team) { return t(team === 'red' ? 'redTeam' : 'blueTeam'); }
 function lastChar() { const w = train.words[train.words.length - 1] || ''; const a = Array.from(w); return a[a.length - 1] || ''; }
@@ -1133,8 +1152,16 @@ function chainTeamUI() {
   $c('team-blue').classList.toggle('on', train.team === 'blue');
   $c('score-red').textContent = train.scores.red;
   $c('score-blue').textContent = train.scores.blue;
+  const pill = $c('turn-pill');
+  if (pill) { pill.textContent = t(train.fixing ? 'chainFixTurn' : 'chainTurnNow', { team: teamName(train.team) }); pill.className = 'turn-pill' + (train.team === 'blue' ? ' blue' : ''); }
   const cur = document.querySelector('.car.current');
-  if (cur) { cur.classList.remove('red', 'blue'); cur.classList.add(train.team); }
+  if (cur) {
+    cur.classList.remove('red', 'blue'); cur.classList.add(train.team);
+    let tag = cur.querySelector('.turntag');
+    if (!tag) { tag = document.createElement('div'); cur.appendChild(tag); }
+    tag.className = 'turntag ' + train.team;
+    tag.textContent = t(train.fixing ? 'chainFixTurn' : 'chainTurnNow', { team: teamName(train.team) });
+  }
 }
 function switchTeam() { train.team = train.team === 'red' ? 'blue' : 'red'; chainTeamUI(); }
 /* 聲音：連上＝金屬喀噹，錯＝低沉 bu */
@@ -1212,13 +1239,19 @@ function addCurrentCar() {
 }
 function judge(word) {
   const prev = train.words[train.words.length - 1] || '';
-  const lc = lastChar(), a = Array.from(word);
+  const lc = lastChar(), a = Array.from(word), pa = Array.from(prev);
   if (!/^[\u4e00-\u9fff]+$/.test(word)) return { ok: false, key: 'chainNotHan' };
   if (TYPO[word]) return { ok: false, key: 'chainTypo', hint: TYPO[word] };
   if (train.words.includes(word)) return { ok: false, key: 'chainDup' };
   if (a[0] === lc) return { ok: true };
   const words = chainWords();
-  if (words.has(lc + word) || words.has(prev + word)) return { ok: true };
+  // 能組詞就對：上一字+本詞、本詞+上一字、上一詞+本詞、本詞+上一詞，任一是詞就算
+  if (words.has(lc + word) || words.has(word + lc) || words.has(prev + word) || words.has(word + prev)) return { ok: true };
+  if (words.has(lc + a[0]) || words.has(a[0] + lc) || words.has(pa[0] + a[0]) || words.has(a[a.length - 1] + lc)) return { ok: true };
+  // 寬鬆放行：一格一個字，挨著上一字多半能組詞（動物/動作），不要誤判
+  if (a.length === 1) return { ok: true };
+  // 多字詞裡含上一字，也算接上
+  if (a.includes(lc)) return { ok: true };
   return { ok: false, key: 'chainWrongStart' };
 }
 function submitCar() {
@@ -1232,8 +1265,9 @@ function submitCar() {
   if (!res.ok) {
     buSound();
     car.classList.add('wrong'); car.classList.remove('just-joined');
+    train.last = { ok: false, word, team: train.team, wasFixing: train.fixing };
     train.fixing = true;
-    switchTeam();
+    switchTeam(); // 寫錯換另一隊更正
     chainMsg(t(res.key, { w: word, c: lastChar(), hint: res.hint || '', team: teamName(train.team) }), 'err');
     input.select(); input.focus();
     return;
@@ -1242,6 +1276,7 @@ function submitCar() {
   const n = wasFixing ? 1 : Array.from(word).length;
   train.scores[train.team] += n;
   train.words.push(word);
+  train.last = { ok: true, word, team: train.team, score: n, wasFixing };
   train.fixing = false;
   // 目前車廂變成已連上車廂，上一節的連接桿亮起
   const done = makeCar(word, { connected: true, team: train.team, score: n });
@@ -1253,6 +1288,52 @@ function submitCar() {
   switchTeam();
   addCurrentCar();
   chainMsg(t(wasFixing ? 'chainFixGood' : 'chainGood', { w: word, n, team: teamName(train.team), c: lastChar() }), 'ok');
+}
+function rejudge() {
+  if (train.over) return;
+  const last = train.last;
+  if (!last) return chainMsg(t('chainRejudgeNone'), 'err');
+  if (!last.ok) {
+    // AI 說錯，老師重判變對：連上、補分給原來那隊
+    const input = currentInput(); if (!input) return;
+    const word = last.word, car = input.closest('.car');
+    const n = last.wasFixing ? 1 : Array.from(word).length;
+    train.scores[last.team] += n;
+    train.words.push(word);
+    train.fixing = false;
+    const done = makeCar(word, { connected: true, team: last.team, score: n });
+    done.classList.add('just-joined');
+    car.replaceWith(done);
+    const cars = document.querySelectorAll('#train .car');
+    if (cars.length >= 2) cars[cars.length - 2].classList.add('connected');
+    clankSound();
+    train.last = { ok: true, word, team: last.team, score: n, wasFixing: last.wasFixing };
+    // 現在輪到的已經是另一隊（判錯時換過），直接開新車廂給他們
+    addCurrentCar(); chainTeamUI();
+    chainMsg(t('chainRejudgeGood', { w: word, n, team: teamName(train.team) }), 'ok');
+    return;
+  }
+  // AI 說對，老師重判變錯：斷開、扣回分、換另一隊更正
+  const word = last.word;
+  train.scores[last.team] -= last.score;
+  if (train.words[train.words.length - 1] === word) train.words.pop();
+  const cars = Array.from(document.querySelectorAll('#train .car'));
+  // 移除目前空車廂與最後連上的車廂
+  const cur = document.querySelector('.car.current'); if (cur) cur.remove();
+  const doneCars = Array.from(document.querySelectorAll('#train .car:not(.loco)'));
+  if (doneCars.length) doneCars[doneCars.length - 1].remove();
+  const remain = document.querySelectorAll('#train .car');
+  if (remain.length) remain[remain.length - 1].classList.remove('connected');
+  buSound();
+  train.last = { ok: false, word, team: last.team, wasFixing: last.wasFixing };
+  train.fixing = true;
+  train.team = last.team === 'red' ? 'blue' : 'red'; // 另一隊更正
+  const car = addCurrentCar();
+  car.classList.add('wrong');
+  const input = car.querySelector('input'); input.value = word; fitWord(input, word);
+  chainTeamUI();
+  chainMsg(t('chainRejudgeBad', { w: word, team: teamName(train.team) }), 'err');
+  input.select(); input.focus();
 }
 function clockUI() {
   const num = $c('train-clock-num'), box = $c('train-clock');
@@ -1273,7 +1354,7 @@ function timeUp() {
 }
 function chainBuild() {
   stopClock();
-  train.words = []; train.scores = { red: 0, blue: 0 }; train.team = 'red'; train.fixing = false; train.over = false;
+  train.words = []; train.scores = { red: 0, blue: 0 }; train.team = 'red'; train.fixing = false; train.over = false; train.last = null;
   const start = convertText(($c('chain-start').value || '').trim()) || convertText('學');
   train.words = [start];
   const box = $c('train'); box.innerHTML = '';
@@ -1344,6 +1425,7 @@ $c('chain-minutes').addEventListener('change', () => { if (!train.deadline) cloc
 $c('team-red').addEventListener('click', () => { train.team = 'red'; chainTeamUI(); });
 $c('team-blue').addEventListener('click', () => { train.team = 'blue'; chainTeamUI(); });
 $c('chain-score').addEventListener('click', chainScorePopup);
+$c('chain-rejudge').addEventListener('click', rejudge);
 chainBuild();
 
 /* ================= 啟動 ================= */

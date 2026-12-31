@@ -146,9 +146,9 @@
   body.chain-mode footer { display: none; }
   body.chain-mode .topbar { margin-bottom: .35rem; }
   body.chain-mode .topbar h2 { font-size: 1.75rem; }
-  .train-top { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem .9rem; background:#F8F4EC; border:1.5px solid #C9BBA6; padding:.5rem .8rem; font-size:17px; font-weight:700; }
-  .train-top .field { flex-direction:row; align-items:center; gap:.35em; white-space:nowrap; } .train-top .field span { white-space:nowrap; }
-  .train-top .field input { font-size:1.15em; font-weight:900; text-align:center; padding:.18em .35em; width:4.2em; }
+  .train-top { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem 1.5rem; background:#F8F4EC; border:1.5px solid #C9BBA6; padding:.7rem 1rem; font-size:17px; font-weight:700; }
+  .train-top .field { flex:0 0 auto; flex-direction:row; align-items:center; gap:.55em; white-space:nowrap; min-width:0; } .train-top .field span { white-space:nowrap; font-size:1em; color:#2B1D1A; }
+  .train-top .field input { box-sizing:border-box; font-size:1.15em; font-weight:900; text-align:center; padding:.22em .4em; width:4.4em; flex:0 0 auto; }
   .train-top #chain-start { width:4.5em; }
   .train-clock { margin-left:auto; display:flex; align-items:center; gap:.5rem; font-size:1.15em; }
   .train-clock strong { font-size:2.6em; line-height:1; font-variant-numeric:tabular-nums; color:#2B1D1A; }
@@ -159,7 +159,7 @@
   .car-clock.urgent { border-color:#C0392B; background:#FDEDEC; }
   .car-clock.urgent strong { color:#C0392B; }
   .team-row { display:flex; gap:.5rem; }
-  .team-btn { border:2px solid #C9BBA6; background:#fff; padding:.28em 1em; font-weight:900; font-size:1.25em; cursor:pointer; }
+  .team-btn { border:2px solid #C9BBA6; background:#fff; padding:.28em 1em; font-weight:900; font-size:1.25em; cursor:default; pointer-events:none; }
   .team-btn.red.on { background:#C0392B; border-color:#C0392B; color:#fff; }
   .team-btn.blue.on { background:#2471A3; border-color:#2471A3; color:#fff; }
   .score-line { font-weight:900; font-size:1.45em; }
@@ -1157,7 +1157,7 @@ function chainWords() {
   return set;
 }
 const $c = id => document.getElementById(id);
-const train = { words: [], scores: { red: 0, blue: 0 }, team: 'red', fixing: false, over: false, deadline: 0, iv: null, audio: null, composing: false, composedAt: 0, last: null, carDeadline: 0, carIv: null };
+const train = { words: [], scores: { red: 0, blue: 0 }, team: 'red', carTeam: 'red', fixing: false, over: false, deadline: 0, iv: null, audio: null, composing: false, composedAt: 0, last: null, carDeadline: 0, carIv: null };
 function chainMsg(msg, cls) { const m = $c('chain-msg'); m.textContent = msg; m.className = 'chain-msg' + (cls ? ' ' + cls : ''); }
 function teamName(team) { return t(team === 'red' ? 'redTeam' : 'blueTeam'); }
 function lastChar() { const w = train.words[train.words.length - 1] || ''; const a = Array.from(w); return a[a.length - 1] || ''; }
@@ -1177,7 +1177,8 @@ function chainTeamUI() {
     tag.textContent = t(train.fixing ? 'chainFixTurn' : 'chainTurnNow', { team: teamName(train.team) });
   }
 }
-function switchTeam() { train.team = train.team === 'red' ? 'blue' : 'red'; chainTeamUI(); }
+function otherTeam(team) { return team === 'red' ? 'blue' : 'red'; }
+function switchTeam() { train.team = otherTeam(train.team); chainTeamUI(); }
 /* 聲音：連上＝金屬喀噹，錯＝低沉 bu */
 function audioCtx() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -1277,7 +1278,7 @@ function carTimeout() {
   const car = input.closest('.car');
   buSound();
   car.classList.add('wrong'); car.classList.remove('just-joined');
-  train.last = { ok: false, word: convertText(input.value.trim()), team: train.team, wasFixing: train.fixing };
+  train.last = { ok: false, word: convertText(input.value.trim()), team: train.team, carTeam: train.carTeam, wasFixing: train.fixing };
   train.fixing = true;
   switchTeam(); // 超時換另一隊更正
   chainMsg(t('chainTimeout', { team: teamName(train.team) }), 'err');
@@ -1312,7 +1313,7 @@ function submitCar() {
   if (!res.ok) {
     buSound();
     car.classList.add('wrong'); car.classList.remove('just-joined');
-    train.last = { ok: false, word, team: train.team, wasFixing: train.fixing };
+    train.last = { ok: false, word, team: train.team, carTeam: train.carTeam, wasFixing: train.fixing };
     train.fixing = true;
     switchTeam(); // 寫錯換另一隊更正
     chainMsg(t(res.key, { w: word, c: lastChar(), hint: res.hint || '', team: teamName(train.team) }), 'err');
@@ -1323,17 +1324,18 @@ function submitCar() {
   const n = wasFixing ? 1 : Array.from(word).length;
   train.scores[train.team] += n;
   train.words.push(word);
-  train.last = { ok: true, word, team: train.team, score: n, wasFixing };
+  train.last = { ok: true, word, team: train.team, carTeam: train.carTeam, score: n, wasFixing };
   train.fixing = false;
-  // 目前車廂變成已連上車廂，上一節的連接桿亮起
-  const done = makeCar(word, { connected: true, team: train.team, score: n });
+  // 車廂標籤照節次紅藍嚴格交替（更正隊得分，但標籤不跟更正隊，免得同隊連續）
+  const done = makeCar(word, { connected: true, team: train.carTeam, score: n });
   done.classList.add('just-joined');
   car.replaceWith(done);
   const cars = document.querySelectorAll('#train .car');
   if (cars.length >= 2) cars[cars.length - 2].classList.add('connected');
   clankSound();
-  switchTeam();
-  addCurrentCar();
+  train.carTeam = otherTeam(train.carTeam);
+  train.team = train.carTeam; // 下一節換另一隊，嚴格交替
+  addCurrentCar(); chainTeamUI();
   chainMsg(t(wasFixing ? 'chainFixGood' : 'chainGood', { w: word, n, team: teamName(train.team), c: lastChar() }), 'ok');
 }
 function rejudge() {
@@ -1349,14 +1351,15 @@ function rejudge() {
     train.scores[last.team] += n;
     train.words.push(word);
     train.fixing = false;
-    const done = makeCar(word, { connected: true, team: last.team, score: n });
+    const done = makeCar(word, { connected: true, team: train.carTeam, score: n });
     done.classList.add('just-joined');
     car.replaceWith(done);
     const cars = document.querySelectorAll('#train .car');
     if (cars.length >= 2) cars[cars.length - 2].classList.add('connected');
     clankSound();
-    train.last = { ok: true, word, team: last.team, score: n, wasFixing: last.wasFixing };
-    // 現在輪到的已經是另一隊（判錯時換過），直接開新車廂給他們
+    train.last = { ok: true, word, team: last.team, carTeam: train.carTeam, score: n, wasFixing: last.wasFixing };
+    train.carTeam = otherTeam(train.carTeam);
+    train.team = train.carTeam; // 下一節另一隊，嚴格交替
     addCurrentCar(); chainTeamUI();
     chainMsg(t('chainRejudgeGood', { w: word, n, team: teamName(train.team) }), 'ok');
     return;
@@ -1373,9 +1376,10 @@ function rejudge() {
   const remain = document.querySelectorAll('#train .car');
   if (remain.length) remain[remain.length - 1].classList.remove('connected');
   buSound();
-  train.last = { ok: false, word, team: last.team, wasFixing: last.wasFixing };
+  train.last = { ok: false, word, team: last.team, carTeam: last.carTeam || train.carTeam, wasFixing: last.wasFixing };
   train.fixing = true;
-  train.team = last.team === 'red' ? 'blue' : 'red'; // 另一隊更正
+  train.carTeam = last.carTeam || otherTeam(train.carTeam); // 這節的標籤隊不變
+  train.team = otherTeam(last.team); // 另一隊更正
   const car = addCurrentCar();
   car.classList.add('wrong');
   const input = car.querySelector('input'); input.value = word; fitWord(input, word);
@@ -1402,7 +1406,7 @@ function timeUp() {
 }
 function chainBuild() {
   stopClock(); stopCarTimer();
-  train.words = []; train.scores = { red: 0, blue: 0 }; train.team = 'red'; train.fixing = false; train.over = false; train.last = null;
+  train.words = []; train.scores = { red: 0, blue: 0 }; train.team = 'red'; train.carTeam = 'red'; train.fixing = false; train.over = false; train.last = null;
   const start = convertText(($c('chain-start').value || '').trim()) || convertText('學');
   train.words = [start];
   const box = $c('train'); box.innerHTML = '';
@@ -1471,8 +1475,7 @@ $c('chain-new').addEventListener('click', chainBuild);
 $c('chain-start').addEventListener('change', chainBuild);
 $c('chain-minutes').addEventListener('change', () => { if (!train.deadline) clockUI(); });
 $c('chain-limit').addEventListener('change', () => { if (!train.carDeadline) carClockUI(); });
-$c('team-red').addEventListener('click', () => { train.team = 'red'; chainTeamUI(); });
-$c('team-blue').addEventListener('click', () => { train.team = 'blue'; chainTeamUI(); });
+/* 紅藍牌只是輪隊顯示，不能手動切換，免得同隊連續 */
 $c('chain-score').addEventListener('click', chainScorePopup);
 $c('chain-rejudge').addEventListener('click', rejudge);
 chainBuild();

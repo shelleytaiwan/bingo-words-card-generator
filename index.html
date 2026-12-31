@@ -172,10 +172,11 @@
   .score-line .r { color:#C0392B; } .score-line .b { color:#2471A3; }
   .chain-rules { margin-top:.45rem; padding:.4em .8em; background:#fff; border:1.5px solid #C9BBA6; font-size:16.5px; }
   .chain-rules ul { margin:0; padding-left:1.15em; line-height:1.4; font-weight:700; display:flex; flex-wrap:wrap; gap:0 1.6em; }
-  .input-row { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; margin-top:.5rem; background:#FFF3E0; border:2px solid #F39C12; padding:.55rem .9rem; }
+  .input-row { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.6rem 1rem; margin-top:.5rem; background:#FFF3E0; border:2px solid #F39C12; padding:.55rem .9rem; }
   .input-row .mode-seg button { font-size:1.35em; padding:.35em 1em; }
   .input-row .hw-bar { margin-top:0; background:transparent; border:0; padding:0; }
-  .input-row .chain-msg { flex:1 1 260px; margin-top:0; }
+  .input-row .chain-msg { flex:1 1 100%; min-width:0; margin-top:0; text-align:center; }
+  .input-row .mode-seg, .input-row .hw-bar { flex:0 0 auto; }
   .chain-msg { min-height:1.7em; margin-top:.45rem; padding:.35em .7em; background:#fff; border:1.5px solid #C9BBA6; font-size:1.25em; font-weight:700; }
   .chain-msg.err { background:#FDEDEC; border-color:#C0392B; color:#922B21; }
   .chain-msg.ok { background:#EAFAF1; border-color:#229954; color:#145A32; }
@@ -426,9 +427,9 @@
     </ul></div>
     <div class="input-row">
       <div class="mode-seg" id="mode-seg">
-        <button type="button" data-mode="type" class="on" data-i18n="chainModeType">打字</button>
-        <button type="button" data-mode="hand" data-i18n="chainModeHand">手寫</button>
-        <button type="button" data-mode="voice" data-i18n="chainModeVoice">口說</button>
+        <button type="button" data-mode="type" class="on" data-i18n="chainModeType">⌨ 打字</button>
+        <button type="button" data-mode="hand" data-i18n="chainModeHand">✏ 手寫</button>
+        <button type="button" data-mode="voice" data-i18n="chainModeVoice">🎤 口說</button>
       </div>
     <div class="hw-bar" id="hw-bar">
       <span data-i18n="chainJudge">老師判定</span>
@@ -470,7 +471,7 @@ const I18N = {
     chainRejudgeBad: '❎ 老師判定：「{w}」算錯，車廂斷開。換{team}在同一節更正，改對照字數給分（幾字幾分）。',
     chainRejudgeNone: '還沒有判定，先打一節車廂。',
     chainLimit: '每節限時（秒）', chainCarLeft: '這節剩下',
-    chainModeType: '打字', chainModeHand: '手寫', chainModeVoice: '口說',
+    chainModeType: '⌨ 打字', chainModeHand: '✏ 手寫', chainModeVoice: '🎤 口說',
     chainHwScore: '寫了幾個字', chainHwTail: '最後一個字', chainHwClear: '清除重寫', chainHwOk: '✓ 對', chainHwBad: '✗ 錯',
     chainRule7: '不會打字可用手寫（老師按對／錯）或口說（按麥克風說詞）。',
     chainHwNeed: '先在車廂裡寫字，老師再按對／錯。',
@@ -530,7 +531,7 @@ const I18N = {
     chainRejudgeBad: '❎ 老师判定：“{w}”算错，车厢断开。换{team}在同一节更正，改对照字数给分（几字几分）。',
     chainRejudgeNone: '还没有判定，先打一节车厢。',
     chainLimit: '每节限时（秒）', chainCarLeft: '这节剩下',
-    chainModeType: '打字', chainModeHand: '手写', chainModeVoice: '口说',
+    chainModeType: '⌨ 打字', chainModeHand: '✏ 手写', chainModeVoice: '🎤 口说',
     chainHwScore: '写了几个字', chainHwTail: '最后一个字', chainHwClear: '清除重写', chainHwOk: '✓ 对', chainHwBad: '✗ 错',
     chainRule7: '不会打字可用手写（老师按对／错）或口说（按麦克风说词）。',
     chainHwNeed: '先在车厢里写字，老师再按对／错。',

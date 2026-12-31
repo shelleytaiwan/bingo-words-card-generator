@@ -178,7 +178,7 @@
   .input-row .chain-msg { flex:1 1 240px; min-width:0; margin-top:0; text-align:center; font-size:1.05em; min-height:1.5em; padding:.25em .6em; }
   .input-row .chain-msg:empty { display:none; }
   .input-row .mode-seg, .input-row .hw-bar { flex:0 0 auto; }
-  .input-row .memory-clear { flex:0 0 auto; background:#fff; border:1.5px solid #C9BBA6; color:#5A4A3A; font-size:.85rem; font-weight:700; padding:.3em .7em; cursor:pointer; }
+  .memory-clear { flex:0 0 auto; background:#fff; border:1.5px solid #C9BBA6; color:#5A4A3A; font-size:.85rem; font-weight:700; padding:.3em .7em; cursor:pointer; }
   .chain-msg { min-height:1.7em; margin-top:.45rem; padding:.35em .7em; background:#fff; border:1.5px solid #C9BBA6; font-size:1.25em; font-weight:700; }
   .chain-msg.err { background:#FDEDEC; border-color:#C0392B; color:#922B21; }
   .chain-msg.ok { background:#EAFAF1; border-color:#229954; color:#145A32; }
@@ -413,6 +413,22 @@
       <li data-i18n="chainRule7">不會打字可用手寫（老師按對／錯）或口說（按麥克風說詞）。</li>
       <li data-i18n="chainRule8">老師按 ⭕️❎ 的判定會記在這台裝置的瀏覽器裡，下次同一組詞照老師的判定，不再判錯；換裝置不跟著。</li>
     </ul></div>
+    <div class="train-top">
+      <label class="field"><span data-i18n="chainMinutes">預計玩多久（分鐘）</span><input type="number" id="chain-minutes" min="0" max="60" step="0.5" value="5"></label>
+      <label class="field"><span data-i18n="chainLimit">每節限時（秒）</span><input type="number" id="chain-limit" min="0" max="300" step="1" value="10"></label>
+      <label class="field"><span data-i18n="chainStart">起始詞</span><input type="text" id="chain-start" data-i18n-ph="chainStartPh" value="學"></label>
+      <button type="button" class="btn primary" id="chain-new" data-i18n="chainStartBtn">開始</button>
+      <div class="team-row">
+        <button type="button" class="team-btn red on" id="team-red" data-i18n="redTeam">紅隊</button>
+        <button type="button" class="team-btn blue" id="team-blue" data-i18n="blueTeam">藍隊</button>
+      </div>
+      <div class="score-line"><span class="r"><span data-i18n="redTeam">紅隊</span> <span id="score-red">0</span></span> · <span class="b"><span data-i18n="blueTeam">藍隊</span> <span id="score-blue">0</span></span></div>
+      <div class="turn-pill" id="turn-pill"></div>
+      <button type="button" class="btn" id="chain-score" data-i18n="chainScore">統計分數</button>
+      <div class="car-clock" id="car-clock"><span data-i18n="chainCarLeft">這節剩下</span><strong id="car-clock-num">10</strong></div>
+      <div class="train-clock" id="train-clock"><span data-i18n="chainLeft">剩下</span><strong id="train-clock-num">5:00</strong></div>
+      <button type="button" class="memory-clear" id="chain-memory-clear" data-i18n="chainMemoryClear">清除判定記憶</button>
+    </div>
     <div class="input-row">
       <div class="mode-seg" id="mode-seg">
         <button type="button" data-mode="hand" data-i18n="chainModeHand">✏ 手寫</button>
@@ -431,23 +447,6 @@
         <button type="button" class="hw-clear" id="hw-clear" data-i18n="chainHwClear">清除重寫</button>
       </span>
     </div>
-      <button type="button" class="memory-clear" id="chain-memory-clear" data-i18n="chainMemoryClear">清除判定記憶</button>
-      <div class="chain-msg" id="chain-msg"></div>
-    </div>
-    <div class="train-top">
-      <label class="field"><span data-i18n="chainMinutes">預計玩多久（分鐘）</span><input type="number" id="chain-minutes" min="0" max="60" step="0.5" value="5"></label>
-      <label class="field"><span data-i18n="chainLimit">每節限時（秒）</span><input type="number" id="chain-limit" min="0" max="300" step="1" value="10"></label>
-      <label class="field"><span data-i18n="chainStart">起始詞</span><input type="text" id="chain-start" data-i18n-ph="chainStartPh" value="學"></label>
-      <button type="button" class="btn primary" id="chain-new" data-i18n="chainStartBtn">開始</button>
-      <div class="team-row">
-        <button type="button" class="team-btn red on" id="team-red" data-i18n="redTeam">紅隊</button>
-        <button type="button" class="team-btn blue" id="team-blue" data-i18n="blueTeam">藍隊</button>
-      </div>
-      <div class="score-line"><span class="r"><span data-i18n="redTeam">紅隊</span> <span id="score-red">0</span></span> · <span class="b"><span data-i18n="blueTeam">藍隊</span> <span id="score-blue">0</span></span></div>
-      <div class="turn-pill" id="turn-pill"></div>
-      <button type="button" class="btn" id="chain-score" data-i18n="chainScore">統計分數</button>
-      <div class="car-clock" id="car-clock"><span data-i18n="chainCarLeft">這節剩下</span><strong id="car-clock-num">10</strong></div>
-      <div class="train-clock" id="train-clock"><span data-i18n="chainLeft">剩下</span><strong id="train-clock-num">5:00</strong></div>
     </div>
     <div class="train-yard" id="train-yard"><div class="train" id="train"></div></div>
   </section>
@@ -489,7 +488,7 @@ const I18N = {
     redTeam: '紅隊', blueTeam: '藍隊', chainScore: '統計分數',
     chainPick: '紅隊先來：用「{c}」開始接，在車廂裡打字按 Enter。',
     chainNext: '換{team}：用「{c}」開始接。',
-    chainGood: '喀噹！「{w}」連上了，+{n}分！換{team}，用「{c}」開始接。',
+    chainNonsense: 'bu！重複的詞不行。換{team}更正。', chainGood: '喀噹！「{w}」連上了，+{n}分！換{team}，用「{c}」開始接。',
     chainFixGood: '更正對了！「{w}」連上了，+{n}分！換{team}，用「{c}」開始接。',
     chainWrongStart: 'bu！「{w}」沒有用「{c}」開始接。換{team}在同一節更正，改對照字數給分（幾字幾分）。',
     chainDup: 'bu！「{w}」已經用過了。換{team}在同一節更正，改對照字數給分（幾字幾分）。',
@@ -549,7 +548,7 @@ const I18N = {
     redTeam: '红队', blueTeam: '蓝队', chainScore: '统计分数',
     chainPick: '红队先来：用“{c}”开始接，在车厢里打字按 Enter。',
     chainNext: '换{team}：用“{c}”开始接。',
-    chainGood: '咔当！“{w}”连上了，+{n}分！换{team}，用“{c}”开始接。',
+    chainNonsense: 'bu！重复的词不行。换{team}更正。', chainGood: '咔当！“{w}”连上了，+{n}分！换{team}，用“{c}”开始接。',
     chainFixGood: '更正对了！“{w}”连上了，+{n}分！换{team}，用“{c}”开始接。',
     chainWrongStart: 'bu！“{w}”没有用“{c}”开始接。换{team}在同一节更正，改对照字数给分（几字几分）。',
     chainDup: 'bu！“{w}”已经用过了。换{team}在同一节更正，改对照字数给分（几字几分）。',
@@ -1228,7 +1227,7 @@ function chainWords() {
 }
 const $c = id => document.getElementById(id);
 const train = { words: [], scores: { red: 0, blue: 0 }, team: 'red', carTeam: 'red', fixing: false, over: false, deadline: 0, iv: null, audio: null, composing: false, composedAt: 0, last: null, carDeadline: 0, carIv: null, mode: 'type', hwScore: 1, recog: null };
-function chainMsg(msg, cls) { const m = $c('chain-msg'); m.textContent = msg; m.className = 'chain-msg' + (cls ? ' ' + cls : ''); }
+function chainMsg(msg, cls) { /* 不顯示訊息行：手寫口說對錯那行只留按鍵居中 */ }
 function teamName(team) { return t(team === 'red' ? 'redTeam' : 'blueTeam'); }
 function lastChar() { const w = train.words[train.words.length - 1] || ''; const a = Array.from(w); return a[a.length - 1] || ''; }
 function chainTeamUI() {
@@ -1414,7 +1413,8 @@ function voiceStart() {
       const txt = (e.results[0][0].transcript || '').replace(/[\s，。！？、,.!?]/g, '');
       const input = currentInput(); if (!input || !txt) return;
       input.value = txt; fitWord(input, txt);
-      submitCar();
+      input.focus(); input.setSelectionRange(txt.length, txt.length);
+      /* 口說轉字後不自動判定：學生可先改字，按 Enter 才判斷 */
     };
     rec.onerror = () => chainMsg(t('chainVoiceErr'), 'err');
     rec.start();
@@ -1468,6 +1468,28 @@ function rememberJudgment(prev, word, ok) {
   try { localStorage.setItem(MEMORY_KEY, JSON.stringify(m)); } catch (e) {}
   memoryUI();
 }
+function isNonsenseRepeat(a) {
+  const n = a.length;
+  if (n < 4) return false;
+  // 同一個字連續三次以上
+  for (let i = 2; i < n; i++) if (a[i] === a[i-1] && a[i] === a[i-2]) return true;
+  // 整詞由短單位重複拼成（活動活動、動動動動）
+  for (let k = 1; k <= n / 2; k++) {
+    if (n % k) continue;
+    const unit = a.slice(0, k).join('');
+    if (unit.repeat(n / k) === a.join('')) return true;
+  }
+  // 同一組兩字重複出現（活動動活動裡的「活動」出現兩次）；歡歡喜喜/子子孫孫不重複組，照常判對
+  const seen = new Set();
+  for (let i = 0; i + 1 < n; i++) {
+    const bg = a[i] + a[i+1];
+    if (seen.has(bg)) return true;
+    seen.add(bg);
+  }
+  // 五字以上只用兩個字拼湊
+  if (n >= 5 && new Set(a).size <= 2) return true;
+  return false;
+}
 function judge(word) {
   const prev = train.words[train.words.length - 1] || '';
   const lc = lastChar(), a = Array.from(word), pa = Array.from(prev);
@@ -1477,6 +1499,9 @@ function judge(word) {
   const mem = loadMemory(), memKey = lc + '|' + word;
   if (mem.bad.includes(memKey)) return { ok: false, key: 'chainMemoryBad' };
   if (mem.good.includes(memKey)) return { ok: true };
+
+  // 無意義重複詞判錯：活動動活動這類口說重複辨認的疊字，不給分
+  if (isNonsenseRepeat(a)) return { ok: false, key: 'chainNonsense' };
   // 不能把上一節的字重打進來組詞：學→學生判錯，要打生/生活
   if (a.length > 1 && a[0] === lc) return { ok: false, key: 'chainRepeatPrev' };
   const words = chainWords();

@@ -229,6 +229,12 @@
   .car .window .mic-btn { display:none; flex:0 0 auto; font-size:2rem; background:#F39C12; border:2.5px solid #2B1D1A; border-radius:50%; width:64px; height:64px; cursor:pointer; }
   .car.current.voice .window .mic-btn { display:block; }
   .car.current.voice .window input { font-size:2.2rem !important; }
+  .input-row .voice-status { display:none; flex:1 1 100%; text-align:center; font-size:1rem; font-weight:700; color:#5A4A3A; }
+  .input-row .voice-status.show { display:block; }
+  .input-row .voice-status.err { color:#922B21; }
+  .input-row .voice-status.ok { color:#145A32; }
+  .car .window .mic-btn.listening { background:#C0392B; animation:micpulse 1s ease-in-out infinite; }
+  @keyframes micpulse { 0%,100% { box-shadow:0 0 0 0 rgba(192,57,43,.55); } 50% { box-shadow:0 0 0 12px rgba(192,57,43,0); } }
   .car .window img.hw-img { max-width:100%; height:86px; object-fit:contain; }
   .popup-mask { position:fixed; inset:0; background:rgba(43,29,26,.45); display:flex; align-items:center; justify-content:center; z-index:50; }
   .popup { background:#F8F4EC; border:2px solid #2B1D1A; padding:2.2rem 3rem; text-align:center; max-width:90vw; }
@@ -447,6 +453,7 @@
         <button type="button" class="hw-clear" id="hw-clear" data-i18n="chainHwClear">清除重寫</button>
       </span>
     </div>
+      <div class="voice-status" id="voice-status" role="status" aria-live="polite"></div>
     </div>
     <div class="train-yard" id="train-yard"><div class="train" id="train"></div></div>
   </section>
@@ -482,6 +489,13 @@ const I18N = {
     chainVoiceSay: '按麥克風，說出接龍的詞。',
     chainVoiceNo: '這個瀏覽器不支援口說辨認，請改用打字或手寫。',
     chainVoiceErr: '沒聽清楚，再按麥克風說一次，或改用打字／手寫。',
+    chainVoiceListening: '聆聽中，請說話…（再按麥克風停止）',
+    chainVoiceHeard: '聽到了，可改字，按 Enter 判定。',
+    chainVoiceStopped: '已停止，再按麥克風說一次。',
+    chainVoiceDenied: '麥克風被擋：點網址列左邊圖示，允許麥克風後再按一次。',
+    chainVoiceNoSpeech: '沒聽到聲音，靠近麥克風再按一次說。',
+    chainVoiceNoMic: '找不到麥克風，請檢查裝置。',
+    chainVoiceNetwork: '口說辨識連不上網路，再按麥克風試一次。',
     chainRule6: '每節限時從開始打字算，超時 bu 聲不計分、換另一隊更正（填0不限時）。',
     chainTimeout: 'bu！超時了，這節不計分。換{team}在同一節更正，改對照字數給分（幾字幾分）。',
     chainRule4: '重複的詞不行；破音字可用其他讀音接。',
@@ -542,6 +556,13 @@ const I18N = {
     chainVoiceSay: '按麦克风，说出接龙的词。',
     chainVoiceNo: '这个浏览器不支持口说辨认，请改用打字或手写。',
     chainVoiceErr: '没听清楚，再按麦克风说一次，或改用打字／手写。',
+    chainVoiceListening: '聆听中，请说话…（再按麦克风停止）',
+    chainVoiceHeard: '听到了，可改字，按 Enter 判定。',
+    chainVoiceStopped: '已停止，再按麦克风说一次。',
+    chainVoiceDenied: '麦克风被挡：点网址列左边图标，允许麦克风后再按一次。',
+    chainVoiceNoSpeech: '没听到声音，靠近麦克风再按一次说。',
+    chainVoiceNoMic: '找不到麦克风，请检查装置。',
+    chainVoiceNetwork: '口说辨识连不上网络，再按麦克风试一次。',
     chainRule6: '每节限时从开始打字算，超时 bu 声不计分、换另一队更正（填0不限时）。',
     chainTimeout: 'bu！超时了，这节不计分。换{team}在同一节更正，改对照字数给分（几字几分）。',
     chainRule4: '重复的词不行；破音字可用其他读音接。',
@@ -1226,8 +1247,16 @@ function chainWords() {
   return set;
 }
 const $c = id => document.getElementById(id);
-const train = { words: [], scores: { red: 0, blue: 0 }, team: 'red', carTeam: 'red', fixing: false, over: false, deadline: 0, iv: null, audio: null, composing: false, composedAt: 0, last: null, carDeadline: 0, carIv: null, mode: 'type', hwScore: 1, recog: null };
+const train = { words: [], scores: { red: 0, blue: 0 }, team: 'red', carTeam: 'red', fixing: false, over: false, deadline: 0, iv: null, audio: null, composing: false, composedAt: 0, last: null, carDeadline: 0, carIv: null, mode: 'type', hwScore: 1, recog: null, listening: false };
 function chainMsg(msg, cls) { /* 不顯示訊息行：手寫口說對錯那行只留按鍵居中 */ }
+function voiceStatus(msg, cls) { const el = $c('voice-status'); if (!el) return;
+  el.textContent = msg || ''; el.className = 'voice-status' + (msg ? ' show' : '') + (cls ? ' ' + cls : ''); }
+function micUI() { document.querySelectorAll('.car.current .mic-btn').forEach(b => {
+  b.classList.toggle('listening', !!train.listening);
+  b.setAttribute('aria-pressed', train.listening ? 'true' : 'false'); }); }
+function stopVoice() { const rec = train.recog; train.recog = null; train.listening = false; micUI();
+  if (rec) { rec.onresult = rec.onerror = rec.onend = rec.onstart = null;
+    try { rec.abort(); } catch (e) { try { rec.stop(); } catch (e2) {} } } }
 function teamName(team) { return t(team === 'red' ? 'redTeam' : 'blueTeam'); }
 function lastChar() { const w = train.words[train.words.length - 1] || ''; const a = Array.from(w); return a[a.length - 1] || ''; }
 function chainTeamUI() {
@@ -1332,13 +1361,15 @@ function applyModeUI() {
   if (cur) { cur.classList.toggle('hand', train.mode === 'hand'); cur.classList.toggle('voice', train.mode === 'voice'); }
 }
 function resetModeToType() { // 每節判定完成回復默認打字，下一位要手寫/口說再自己點選
+  stopVoice(); voiceStatus('');
   train.mode = 'type'; applyModeUI();
   const input = currentInput(); if (input && !train.over) input.focus();
 }
 function setMode(m) {
+  if (m !== 'voice') { stopVoice(); voiceStatus(''); }
   train.mode = m; applyModeUI();
-  if (m === 'voice' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) chainMsg(t('chainVoiceNo'), 'err');
-  else if (m === 'voice') chainMsg(t('chainVoiceSay'));
+  if (m === 'voice' && !(window.SpeechRecognition || window.webkitSpeechRecognition)) voiceStatus(t('chainVoiceNo'), 'err');
+  else if (m === 'voice') voiceStatus(t('chainVoiceSay'));
   const input = currentInput();
   if (m === 'type' && input) input.focus();
 }
@@ -1400,25 +1431,59 @@ function handJudge(ok) {
 }
 function voiceStart() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return chainMsg(t('chainVoiceNo'), 'err');
+  if (!SR) return voiceStatus(t('chainVoiceNo'), 'err');
   if (train.over) return;
-  startCarTimer();
-  chainMsg(t('chainVoiceSay'));
+  if (train.listening || train.recog) { stopVoice(); voiceStatus(t('chainVoiceStopped')); return; }
+  const timerWasRunning = !!train.carDeadline;
+  let gotText = false, hadError = false;
   try {
     const rec = new SR();
     train.recog = rec;
     rec.lang = state.script === 'cn' ? 'zh-CN' : 'zh-TW';
-    rec.interimResults = false; rec.maxAlternatives = 1;
-    rec.onresult = e => {
-      const txt = (e.results[0][0].transcript || '').replace(/[\s，。！？、,.!?]/g, '');
+    rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    rec.onstart = () => { if (train.recog !== rec) return;
+      train.listening = true; micUI();
+      voiceStatus(t('chainVoiceListening'));
+      startCarTimer(); /* 真的開始聆聽才計時，權限彈窗不吃時間 */ };
+    rec.onresult = e => { if (train.recog !== rec) return;
+      let txt = '', isFinal = false;
+      for (let i = 0; i < e.results.length; i++) {
+        txt += e.results[i][0].transcript || '';
+        if (e.results[i].isFinal) isFinal = true;
+      }
+      txt = txt.replace(/[\s，。！？、,.!?]/g, '');
       const input = currentInput(); if (!input || !txt) return;
+      gotText = true;
       input.value = txt; fitWord(input, txt);
-      input.focus(); input.setSelectionRange(txt.length, txt.length);
+      if (isFinal) {
+        voiceStatus(t('chainVoiceHeard'), 'ok');
+        input.focus(); input.setSelectionRange(txt.length, txt.length);
+      }
       /* 口說轉字後不自動判定：學生可先改字，按 Enter 才判斷 */
     };
-    rec.onerror = () => chainMsg(t('chainVoiceErr'), 'err');
+    rec.onerror = e => { if (train.recog !== rec) return;
+      hadError = true;
+      const err = (e && e.error) || '';
+      if (err === 'aborted') return;
+      if (!gotText && !timerWasRunning) stopCarTimer(); /* 辨識失敗不判錯、不吃限時 */
+      if (err === 'not-allowed' || err === 'service-not-allowed') voiceStatus(t('chainVoiceDenied'), 'err');
+      else if (err === 'no-speech') voiceStatus(t('chainVoiceNoSpeech'), 'err');
+      else if (err === 'audio-capture') voiceStatus(t('chainVoiceNoMic'), 'err');
+      else if (err === 'network') voiceStatus(t('chainVoiceNetwork'), 'err');
+      else voiceStatus(t('chainVoiceErr'), 'err');
+    };
+    rec.onend = () => { if (train.recog !== rec) return;
+      train.recog = null; train.listening = false; micUI();
+      if (!gotText && !hadError) {
+        if (!timerWasRunning) stopCarTimer();
+        voiceStatus(t('chainVoiceNoSpeech'), 'err');
+      }
+    };
+    voiceStatus(t('chainVoiceSay'));
     rec.start();
-  } catch (e) { chainMsg(t('chainVoiceErr'), 'err'); }
+  } catch (e) { train.recog = null; train.listening = false; micUI();
+    if (!timerWasRunning) stopCarTimer();
+    voiceStatus(t('chainVoiceErr'), 'err'); }
 }
 function carLimitSec() { const v = parseFloat($c('chain-limit').value); return isNaN(v) ? 10 : Math.max(0, v); }
 function carClockUI() {
@@ -1622,6 +1687,7 @@ function timeUp() {
   chainScorePopup();
 }
 function chainBuild() {
+  stopVoice(); voiceStatus('');
   stopClock(); stopCarTimer();
   train.mode = 'type';
   $c('hw-tail').value = '';
